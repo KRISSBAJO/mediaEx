@@ -918,6 +918,7 @@ export default function Developers() {
       {section === 'quickstart' && (
         <div className="dev-layout">
           <div className="stack">
+            <a className="btn btn-ghost" href="/dashboard/usage">Connect an app to a storage bucket →</a>
             <Quickstart origin={origin} sample={sample} onSample={setSample} />
           </div>
           <Aside title="Before you start">

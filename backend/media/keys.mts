@@ -79,7 +79,8 @@ export async function handleKeys(req: Request, id?: string) {
   if (m.role !== 'owner' && m.role !== 'admin') throw new HttpError(403, 'Only owners and admins can create or revoke API keys.')
 
   if (!id && req.method === 'POST') {
-    const b = ((await req.json().catch(() => null)) ?? {}) as { name?: unknown; scope?: unknown }
+    const b = ((await req.json().catch(() => null)) ?? {}) as { name?: unknown; scope?: unknown; expectedWorkspace?: unknown }
+    if (b.expectedWorkspace !== undefined && b.expectedWorkspace !== m.orgId) throw new HttpError(409, 'Workspace changed. Reopen the storage page.')
     const name = typeof b.name === 'string' ? b.name.trim() : ''
     if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(name)) throw new HttpError(400, 'Name keys with 2–40 lowercase letters, numbers or dashes, e.g. production-web.')
     const scope = (b.scope ?? 'full') as KeyScope

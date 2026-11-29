@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import BucketConnection from './BucketConnection'
 import { useEffect, useState } from 'react'
 import type { OperationsReport, OperationalError } from '@/backend/media/operations.mts'
 import { bytes } from '@/lib/sample'
@@ -105,7 +106,7 @@ function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
   }
   return <Card title="MediaEX buckets">
     <p>Private storage for apps connected to this workspace.</p>
-    {buckets?.length ? <ul>{buckets.map(b=><li key={b.name}><code>{b.name}</code></li>)}</ul> :
+    {buckets?.length ? <ul>{buckets.map(b=><li key={b.name}><code>{b.name}</code>{' '}<BucketConnection bucket={b.name} workspaceId={workspaceId}/></li>)}</ul> :
       <p className="quiet-note">{buckets?'No buckets yet.':error?'':'Loading buckets…'}</p>}
     <form onSubmit={create}><label>Bucket name <input required minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9\x2d]{1,61}[a-z0-9]" title="3–63 lowercase letters, numbers or hyphens. Start and end with a letter or number." placeholder="logaxp-support-test" value={name} onChange={e=>setName(e.target.value)}/></label>{' '}
       <button type="submit" className="btn btn-primary" disabled={busy || !name}>{busy?'Creating…':'Create bucket'}</button></form>
