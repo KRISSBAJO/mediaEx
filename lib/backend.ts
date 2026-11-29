@@ -97,7 +97,7 @@ export async function proxyMedia(request: Request) {
 
   const headers = new Headers()
   // country headers some CDNs add feed view analytics; payment providers sign their webhooks
-  for (const name of ['accept', 'content-type', 'content-length', 'range', 'if-none-match', 'if-modified-since', 'origin', 'referer', 'user-agent', 'cf-ipcountry', 'x-vercel-ip-country', 'cloudfront-viewer-country', 'stripe-signature', 'x-paystack-signature']) {
+  for (const name of ['accept', 'content-type', 'content-length', 'range', 'if-none-match', 'if-modified-since', 'x-mediaex-workspace', 'origin', 'referer', 'user-agent', 'cf-ipcountry', 'x-vercel-ip-country', 'cloudfront-viewer-country', 'stripe-signature', 'x-paystack-signature']) {
     const value = request.headers.get(name)
     if (value !== null) headers.set(name, value)
   }

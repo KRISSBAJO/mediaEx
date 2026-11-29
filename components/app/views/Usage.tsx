@@ -79,6 +79,40 @@ function Report({ data }: { data: OperationsReport }) {
   </>
 }
 
+function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
+  const [buckets,setBuckets] = useState<{name:string}[] | null>(null)
+  const [name,setName] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const [error,setError] = useState('')
+  const [reload,setReload] = useState(0)
+  useEffect(()=>{
+    const controller = new AbortController()
+    request<{buckets:{name:string}[]}>('/api/uploads/buckets',{signal:controller.signal,headers:{'x-mediaex-workspace':workspaceId}})
+      .then(data=>{if(!controller.signal.aborted)setBuckets(data.buckets)})
+      .catch(e=>{if(!controller.signal.aborted)setError(e.message)})
+    return ()=>controller.abort()
+  },[workspaceId,reload])
+  async function create(event:React.FormEvent){
+    event.preventDefault()
+    if(busy)return
+    setBusy(true);setMessage('');setError('')
+    try {
+      await request('/api/uploads/buckets/'+encodeURIComponent(name),{method:'PUT',headers:{'x-mediaex-workspace':workspaceId}})
+      setMessage(name+' is ready.');setName('');setReload(v=>v+1)
+    } catch(e){setError(e instanceof Error?e.message:'Could not create bucket.')}
+    finally {setBusy(false)}
+  }
+  return <Card title="MediaEX buckets">
+    <p>Private storage for apps connected to this workspace.</p>
+    {buckets?.length ? <ul>{buckets.map(b=><li key={b.name}><code>{b.name}</code></li>)}</ul> :
+      <p className="quiet-note">{buckets?'No buckets yet.':error?'':'Loading buckets…'}</p>}
+    <form onSubmit={create}><label>Bucket name <input required minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9\x2d]{1,61}[a-z0-9]" title="3–63 lowercase letters, numbers or hyphens. Start and end with a letter or number." placeholder="logaxp-support-test" value={name} onChange={e=>setName(e.target.value)}/></label>{' '}
+      <button type="submit" className="btn btn-primary" disabled={busy || !name}>{busy?'Creating…':'Create bucket'}</button></form>
+    {message && <p role="status">{message}</p>}{error && <p role="alert" className="banner is-bad">{error}</p>}
+  </Card>
+}
+
 export default function Usage() {
   const { workspace } = useAccount()
   const [attempt, setAttempt] = useState(0)
@@ -95,6 +129,7 @@ export default function Usage() {
   const current = result?.orgId === workspace.id && result.attempt === attempt ? result : null
   return <>
     <PageHead title="Storage & usage"><button className="btn btn-ghost" type="button" disabled={!current} onClick={() => setAttempt(n => n + 1)}>Refresh</button></PageHead>
+    {canManage(workspace.role) && <WorkspaceBuckets key={workspace.id} workspaceId={workspace.id}/>}
     {current?.error ? <p className="banner is-bad" role="alert">{current.error}</p>
       : current?.data ? <Report data={current.data} /> : <p className="quiet-note" role="status">Loading workspace usage…</p>}
   </>

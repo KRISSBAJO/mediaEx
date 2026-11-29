@@ -32,6 +32,7 @@
  *
  * The frontend forwards these paths unchanged (see app/api/*).
  */
+import { nativeBuckets } from './native-buckets.mts'
 import { workflows } from './workflows.mts'
 import { metadataJobs } from './metadata-jobs.mts'
 import { rights, auditExport } from './governance.mts'
@@ -492,6 +493,18 @@ export async function handleMedia(req: Request, pathname: string): Promise<Respo
     })
     if (restriction.status!==204) return restriction
   }
+  if (parts[1] === 'uploads' && parts[2] === 'buckets') return handle(async () => {
+    const actor = await sessionActor(req.headers)
+    if (!['owner','admin'].includes(actor.role)) throw new HttpError(403,'Only workspace owners and admins can manage buckets.')
+    const list = m === 'GET' && parts.length === 3
+    const create = m === 'PUT' && parts.length === 4
+    if ((!list && !create) || new URL(req.url).search) throw new HttpError(405,'Unsupported dashboard bucket operation.')
+    if (req.headers.get('x-mediaex-workspace') !== actor.orgId) throw new HttpError(409,'Workspace changed. Refresh the page.')
+    return nativeBuckets(req, actor.orgId, parts.slice(3), run =>
+      inWorkspaceTransaction(actor.orgId, client => run(async additional => {
+        if (additional > 0) await assertStorage(client, actor.orgId, additional, await planOf(actor.orgId))
+      })))
+  })
   if (parts[1] === 'uploads' && parts[2] === 'workflows') return handle(async () => workflows(req, await sessionActor(req.headers), parts.slice(3)))
   if (parts[1] === 'v1') return handleV1(req, parts)
   if (parts[1] === 'uploads' && parts[2] === 'presets' && parts.length <= 4) return handle(() => handlePresets(req, parts[3]))
