@@ -47,7 +47,7 @@ export default function Overview() {
           <div className="grid-ruled stat-tiles">
             <StatTile label="Views" value={t ? compact(t.views) : 'ΓÇö'} delta={c?.views ?? undefined} points={daily.map((d) => ({ label: d.date, value: d.views }))} period={PERIOD[range]} />
             <StatTile label="Watch time" value={t ? (t.watchHours >= 100 ? compact(Math.round(t.watchHours)) : t.watchHours.toFixed(1)) : 'ΓÇö'} unit="hrs" delta={c?.watchHours ?? undefined} points={daily.map((d) => ({ label: d.date, value: d.watchHours }))} period={PERIOD[range]} />
-            <StatTile label="Avg. time to first frame" value={t?.avgStartupMs != null ? t.avgStartupMs.toLocaleString('en-US') : 'ΓÇö'} unit="ms" delta={c?.avgStartupMs ?? undefined} upIsGood={false} period={PERIOD[range]} />
+            <StatTile label="Avg. time to first frame" value={t?.avgStartupMs != null ? t.avgStartupMs.toLocaleString('en-US') : '\u2014'} unit={t?.avgStartupMs != null ? 'ms' : undefined} delta={c?.avgStartupMs ?? undefined} upIsGood={false} period={PERIOD[range]} />
             <StatTile label="Streamed" value={t ? bytes(t.bytesDelivered) : 'ΓÇö'} delta={c?.bytesDelivered ?? undefined} period={PERIOD[range]} />
           </div>
         )}
