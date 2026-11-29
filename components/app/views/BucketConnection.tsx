@@ -5,7 +5,7 @@ import { request } from '../library'
 
 export default function BucketConnection({bucket,workspaceId}:{bucket:string;workspaceId:string}) {
   const [open,setOpen]=useState(false)
-  const [name,setName]=useState(bucket.slice(0,40))
+  const [name,setName]=useState((bucket.slice(0,36)+'-app'))
   const [secret,setSecret]=useState('')
   const [busy,setBusy]=useState(false)
   const [notice,setNotice]=useState('')
@@ -16,7 +16,7 @@ export default function BucketConnection({bucket,workspaceId}:{bucket:string;wor
     if(busy || secret)return
     setBusy(true);setNotice('')
     try {
-      const response=await request<{secret:string}>('/api/keys',{method:'POST',json:{name,scope:'full',expectedWorkspace:workspaceId}})
+      const response=await request<{secret:string}>('/api/keys',{method:'POST',json:{name,scope:'bucket',bucket,expectedWorkspace:workspaceId}})
       setSecret(response.secret)
     } catch(error){setNotice(error instanceof Error?error.message:'Key creation failed.')}
     finally{setBusy(false)}
@@ -59,8 +59,8 @@ export default function BucketConnection({bucket,workspaceId}:{bucket:string;wor
       {manualCopy && <textarea aria-label="Private server settings" readOnly value={configuration()} rows={4}/>}
     </> : <form onSubmit={issue}>
       <label>App key name <input required minLength={2} maxLength={40} pattern="[a-z0-9][a-z0-9\x2d]{1,39}" value={name} onChange={e=>setName(e.target.value)}/></label>
-      <p>This key has full access to this workspace, including its other buckets. Store it on the app server.</p>
-      <button className="btn btn-primary" disabled={busy}>Create workspace key</button>
+      <p>This key can read, write and delete files in {bucket}. Store it on the app server.</p>
+      <button className="btn btn-primary" disabled={busy}>Create bucket key</button>
     </form>}
     {notice && <p role="status">{notice}</p>}
     <button className="btn btn-ghost" disabled={busy} onClick={()=>{setSecret('');setNotice('');setManualCopy(false);setOpen(false)}}>Close</button>

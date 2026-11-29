@@ -1,0 +1,25 @@
+.page {display:grid;gap:24px;min-width:0}
+.page :global(.page-head) {margin-bottom:0}
+.page :global(.panel) {margin:0;min-width:0}
+.page :global(.panel-head) {align-items:center}
+.page :global(.quiet-note) {font-size:.85rem;line-height:1.55;color:#b5b3b1}
+.page :global(.is-flush) > p {padding:14px 20px;margin:0}
+.page p + p {margin-top:.65rem}
+.buckets {padding:0;margin:0;list-style:none}
+.buckets li {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #303030}
+.buckets li:last-child {border-bottom:0}
+.bucketName {display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+.bucketName small,.bucketName strong {display:block}
+.bucketName small {color:#aaa6a4;margin-top:3px;font-size:.8rem}
+.bucketIcon {display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid #49403a;border-radius:10px;background:#221d19;color:#ffac78;font-size:22px}
+.create {display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid #333;padding-top:18px}
+.page input,.page textarea {background:#101010;color:#f4f2f0;border:1px solid #514e4c;border-radius:7px;padding:9px 12px;max-width:100%}
+.page label {display:grid;gap:6px;font-size:.85rem}
+.buckets form,.buckets :global(.stack) {display:grid;gap:12px;max-width:360px}
+.links {display:flex;gap:20px;flex-wrap:wrap}
+.links a {text-decoration:underline;text-underline-offset:4px}
+.details {border:1px solid #343232;border-radius:10px;background:#121212;padding:16px 20px}
+.details summary {cursor:pointer;font-weight:600}
+.details p {color:#b5b3b1;margin-top:14px;font-size:.85rem}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+@media(max-width:700px){.page{gap:16px}.buckets li{flex-direction:column}.metrics{grid-template-columns:1fr}.buckets form,.buckets :global(.stack){width:100%;max-width:none}}

@@ -58,11 +58,16 @@ export function handleV1(req: Request, parts: string[]) {
     const a = await keyActor(req)
     const [, , area, raw, sub, extra] = parts // api, v1, area, id?, sub?, part number or caption language?
     const m = req.method
+    if (a.scope === 'bucket') {
+      const identity = area === 'whoami' && parts.length === 3 && m === 'GET'
+      const objects = area === 'buckets' && parts.length === 5 && raw === a.bucket && (sub === 'objects' || sub === 'uploads')
+      if (!identity && !objects) throw new HttpError(403, 'This app key is restricted to objects in its assigned bucket.')
+    }
     if (a.scope==='publish' && !['whoami','references'].includes(area)) throw new HttpError(403,'This service key is scoped to application references.')
     if (area === 'workflows') return workflows(req, a, parts.slice(3))
     if (area === 'audit' && parts.length === 3) return auditExport(req,a)
     if (area === 'buckets') {
-      requireScope(a, m === 'GET' || m === 'HEAD' ? 'read' : 'full')
+      if (a.scope !== 'bucket') requireScope(a, m === 'GET' || m === 'HEAD' ? 'read' : 'full')
       return nativeBuckets(req, a.orgId, parts.slice(3), async run => {
         const plan = await planOf(a.orgId)
         return inWorkspaceTransaction(a.orgId, client => run(async additional => {
@@ -86,9 +91,9 @@ export function handleV1(req: Request, parts: string[]) {
     if (id !== undefined && (area === 'assets' || area === 'uploads') && !/^ast_[a-z0-9]{6,20}$/.test(id)) throw new HttpError(404, 'That asset doesn’t exist in this workspace.')
 
     if (area === 'whoami' && !id && m === 'GET') {
-      requireScope(a, 'read')
+      if (a.scope !== 'bucket') requireScope(a, 'read')
       const { rows } = await pool.query<{ name: string; slug: string }>('select name, slug from "organization" where id = $1', [a.orgId])
-      return Response.json({ workspace: { id: a.orgId, name: rows[0]?.name, slug: rows[0]?.slug }, key: { name: a.keyName, scope: a.scope, scopeLabel: KEY_SCOPE_LABEL[a.scope] } }, { headers: noStore })
+      return Response.json({ workspace: { id: a.orgId, name: rows[0]?.name, slug: rows[0]?.slug }, key: { name: a.keyName, scope: a.scope, scopeLabel: KEY_SCOPE_LABEL[a.scope], bucket: a.bucket ?? undefined } }, { headers: noStore })
     }
 
     if (area === 'assets') {

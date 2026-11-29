@@ -20,6 +20,7 @@ import { Ago } from '../media'
 import { Card, PageHead, Segmented, Tabs, copyText, toast } from '../ui'
 
 const SCOPE_HELP: Record<KeyScope, string> = {
+  bucket: 'Read and write files in the assigned bucket.',
   publish: 'Manage published references for the application that matches this key name.',
   read: 'List and read assets and folders.',
   upload: 'Everything in Read, plus uploading new files.',
@@ -703,7 +704,7 @@ export default function Developers() {
                             <b className="cell-strong">{k.name}</b>
                             <small className="mono">mx_live_••••{k.last4}</small>
                           </td>
-                          <td className="muted">{KEY_SCOPE_LABEL[k.scope]}</td>
+                          <td className="muted">{KEY_SCOPE_LABEL[k.scope]}{k.bucket && ' · ' + k.bucket}</td>
                           <td className="muted">
                             <Ago iso={k.createdAt} />
                             {k.createdBy ? ` · ${k.createdBy}` : ''}

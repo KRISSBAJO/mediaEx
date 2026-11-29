@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import styles from './Usage.module.css'
 import BucketConnection from './BucketConnection'
 import { useEffect, useState } from 'react'
 import type { OperationsReport, OperationalError } from '@/backend/media/operations.mts'
@@ -35,20 +36,8 @@ function Report({ data }: { data: OperationsReport }) {
       <StatTile label="Tracked media storage" value={bytes(total)} />
       <StatTile label="Active upload reservations" value={bytes(data.reservedBytes)} />
       <StatTile label="Processed media · 30 days" value={data.processingMinutes.toLocaleString(undefined, { maximumFractionDigits: 2 })} unit="min" />
-      <StatTile label="Worker time · 30 days" value={(data.workerMinutes??0).toLocaleString(undefined,{maximumFractionDigits:2})} unit="min" />
-      <StatTile label="Origin bytes over 30 days" value={bytes(data.originBytes ?? 0)} />
-      <StatTile label="Storage redirects over 30 days" value={(data.bucketRedirects ?? 0).toLocaleString()} />
       <StatTile label="Player delivery · 30 days" value={bytes(data.playerBytes)} />
     </div>
-    <section id="customer-storage" aria-label="Customer-owned S3">
-    <Card title="Customer-owned S3" meta={credential?.state === 'active' ? 'Version ' + credential.version : 'Storage pilot'}>
-      {!credential ? <p>A site administrator can help connect a customer-owned bucket. Workspace owners and admins can see credential status here once their workspace is enrolled in the pilot.</p> : credential.state === 'active' ? <>
-        <p>{credential.actor} verified upload, encoding and playback on {new Date(credential.checkedAt).toLocaleString()}.</p>
-        {credential.earliestRetirement && <p>Keep the key for version {credential.previousVersion} active until at least {new Date(credential.earliestRetirement).toLocaleString()}. Check in-flight work before retiring it.</p>}
-      </> : <p>{credential.state === 'unavailable' ? 'Credential status is unavailable.' : 'Waiting for the first verified storage credential.'}</p>}
-      {canManage(workspace.role) && <p><Link href="/dashboard/settings?tab=backups">Backup copies</Link> &middot; <Link href="/dashboard/settings?tab=retention">Retention settings</Link></p>}
-    </Card>
-    </section>
     <div className="grid-2 even">
       <Card title="Storage breakdown" meta="Includes files retained in Trash" flush>
         <div className="table-wrap"><table className="table">
@@ -63,7 +52,15 @@ function Report({ data }: { data: OperationsReport }) {
         <p className="quiet-note">Reservations expire after seven days of inactivity. An expired upload may contain only part of its requested bytes.</p>
       </Card>
     </div>
-    <p className="quiet-note">Processed minutes count the duration of completed audio and video encodes. Player delivery counts bytes reported by MediaEX players. Direct downloads and clients that do not send playback reports are outside this measurement. Both totals cover the last 30 UTC dates.</p>
+    <details className={styles.details}>
+      <summary>Processing and delivery details</summary>
+      <div className={styles.metrics}>
+      <StatTile label="Worker time · 30 days" value={(data.workerMinutes??0).toLocaleString(undefined,{maximumFractionDigits:2})} unit="min" />
+      <StatTile label="Origin bytes over 30 days" value={bytes(data.originBytes ?? 0)} />
+      <StatTile label="Storage redirects over 30 days" value={(data.bucketRedirects ?? 0).toLocaleString()} />
+      </div>
+      <p>Processed minutes cover completed encodes. Player delivery measures bytes reported by MediaEX players over the last 30 UTC dates.</p>
+    </details>
     <Card title="Recent errors" meta={`${data.errors.toLocaleString()} in the last 30 days`} flush>
       {data.details === null ? <p className="quiet-note">Workspace owners and admins can review individual errors.</p>
         : data.details.length === 0 ? <p className="quiet-note">No errors recorded in the last 30 days.</p>
@@ -77,10 +74,20 @@ function Report({ data }: { data: OperationsReport }) {
           </tr>)}</tbody>
         </table>{data.errors > data.details.length && <p className="quiet-note">Showing the latest {data.details.length} errors.</p>}</div>}
     </Card>
+    <section id="customer-storage" aria-label="Customer-owned S3">
+    <Card title="Customer-owned S3" meta={credential?.state === 'active' ? 'Version ' + credential.version : 'Storage pilot'}>
+      {!credential ? <p>Ask your site administrator to enroll this workspace and connect an S3 bucket.</p> : credential.state === 'active' ? <>
+        <p>{credential.actor} verified upload, encoding and playback on {new Date(credential.checkedAt).toLocaleString()}.</p>
+        {credential.earliestRetirement && <p>Keep the key for version {credential.previousVersion} active until at least {new Date(credential.earliestRetirement).toLocaleString()}. Check in-flight work before retiring it.</p>}
+      </> : <p>{credential.state === 'unavailable' ? 'Credential status is unavailable.' : 'Waiting for the first verified storage credential.'}</p>}
+      {canManage(workspace.role) && <p className={styles.links}><Link href="/dashboard/settings?tab=backups">Backup copies</Link> <Link href="/dashboard/settings?tab=retention">Retention settings</Link></p>}
+    </Card>
+    </section>
   </>
 }
 
 function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
+  const [creating,setCreating] = useState(false)
   const [buckets,setBuckets] = useState<{name:string}[] | null>(null)
   const [name,setName] = useState('')
   const [busy,setBusy] = useState(false)
@@ -100,16 +107,16 @@ function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
     setBusy(true);setMessage('');setError('')
     try {
       await request('/api/uploads/buckets/'+encodeURIComponent(name),{method:'PUT',headers:{'x-mediaex-workspace':workspaceId}})
-      setMessage(name+' is ready.');setName('');setReload(v=>v+1)
+      setMessage(name+' is ready.');setName('');setCreating(false);setReload(v=>v+1)
     } catch(e){setError(e instanceof Error?e.message:'Could not create bucket.')}
     finally {setBusy(false)}
   }
-  return <Card title="MediaEX buckets">
-    <p>Private storage for apps connected to this workspace.</p>
-    {buckets?.length ? <ul>{buckets.map(b=><li key={b.name}><code>{b.name}</code>{' '}<BucketConnection bucket={b.name} workspaceId={workspaceId}/></li>)}</ul> :
+  return <Card title="MediaEX buckets" action={<button type="button" className="btn btn-ghost btn-sm" aria-expanded={creating} onClick={()=>setCreating(!creating)}>{creating ? 'Cancel' : '+ Create bucket'}</button>}>
+
+    {buckets?.length ? <ul className={styles.buckets}>{buckets.map(b=><li key={b.name}><span className={styles.bucketName}><span aria-hidden="true" className={styles.bucketIcon}>▤</span><span><strong>{b.name}</strong><small>Private bucket</small></span></span>{' '}<BucketConnection bucket={b.name} workspaceId={workspaceId}/></li>)}</ul> :
       <p className="quiet-note">{buckets?'No buckets yet.':error?'':'Loading buckets…'}</p>}
-    <form onSubmit={create}><label>Bucket name <input required minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9\x2d]{1,61}[a-z0-9]" title="3–63 lowercase letters, numbers or hyphens. Start and end with a letter or number." placeholder="logaxp-support-test" value={name} onChange={e=>setName(e.target.value)}/></label>{' '}
-      <button type="submit" className="btn btn-primary" disabled={busy || !name}>{busy?'Creating…':'Create bucket'}</button></form>
+    {creating && <form className={styles.create} onSubmit={create}><label>Bucket name <input required minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9\x2d]{1,61}[a-z0-9]" title="3–63 lowercase letters, numbers or hyphens. Start and end with a letter or number." placeholder="my-app-files" autoFocus value={name} onChange={e=>setName(e.target.value)}/></label>{' '}
+      <button type="submit" className="btn btn-primary" disabled={busy || !name}>{busy?'Creating…':'Create bucket'}</button></form>}
     {message && <p role="status">{message}</p>}{error && <p role="alert" className="banner is-bad">{error}</p>}
   </Card>
 }
@@ -128,10 +135,10 @@ export default function Usage() {
     return () => controller.abort()
   }, [workspace.id, attempt])
   const current = result?.orgId === workspace.id && result.attempt === attempt ? result : null
-  return <>
+  return <div className={styles.page}>
     <PageHead title="Storage & usage"><button className="btn btn-ghost" type="button" disabled={!current} onClick={() => setAttempt(n => n + 1)}>Refresh</button></PageHead>
-    {canManage(workspace.role) && <WorkspaceBuckets key={workspace.id} workspaceId={workspace.id}/>}
+    {canManage(workspace.role) && <WorkspaceBuckets key={workspace.id + attempt} workspaceId={workspace.id}/>}
     {current?.error ? <p className="banner is-bad" role="alert">{current.error}</p>
       : current?.data ? <Report data={current.data} /> : <p className="quiet-note" role="status">Loading workspace usage…</p>}
-  </>
+  </div>
 }

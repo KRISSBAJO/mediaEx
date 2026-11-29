@@ -68,9 +68,9 @@ export type MediaAsset = {
 
 /* ------------------------------------------------ developer platform */
 export const KEY_SCOPES = ['read', 'upload', 'publish', 'full'] as const
-export type KeyScope = (typeof KEY_SCOPES)[number]
-export const KEY_SCOPE_LABEL: Record<KeyScope, string> = { read: 'Read only', upload: 'Upload', publish:'Publish application references', full: 'Full access' }
-export type ApiKey = { id: string; name: string; scope: KeyScope; last4: string; createdAt: string; lastUsedAt: string | null; createdBy: string | null }
+export type KeyScope = (typeof KEY_SCOPES)[number] | 'bucket'
+export const KEY_SCOPE_LABEL: Record<KeyScope, string> = { bucket: 'Bucket objects', read: 'Read only', upload: 'Upload', publish:'Publish application references', full: 'Full access' }
+export type ApiKey = { bucket?: string | null; id: string; name: string; scope: KeyScope; last4: string; createdAt: string; lastUsedAt: string | null; createdBy: string | null }
 
 export const WEBHOOK_EVENTS = ['asset.ready', 'asset.failed', 'asset.deleted', 'asset.review_required', 'asset.approved', 'asset.rejected', 'asset.captions_ready', 'workflow.notification'] as const
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number]

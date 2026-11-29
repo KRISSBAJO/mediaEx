@@ -123,7 +123,8 @@ create table if not exists "api_key" (
   "lastUsedAt"     timestamptz,
   "revokedAt"      timestamptz
 );
-create index if not exists "api_key_org_idx" on "api_key" ("organizationId");
+alter table "api_key" add column if not exists bucket text;
+  create index if not exists "api_key_org_idx" on "api_key" ("organizationId");
 alter table "asset" add column if not exists "uploadedVia" text;
 
 create table if not exists "webhook_endpoint" (
