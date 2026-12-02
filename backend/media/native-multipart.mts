@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
+import { expectedChecksums } from './archive-integrity.mts'
 import type { DatabaseSync } from 'node:sqlite'
 import { HttpError } from './assets.mts'
 
@@ -9,8 +10,8 @@ const TTL = 7 * 24 * 60 * 60 * 1000
 
 export function upgradeCatalog(db: DatabaseSync) {
   const revision = Number(db.prepare('pragma user_version').get()?.user_version)
-  if (revision === 2) return
-  if (revision > 2) throw new Error('Unsupported native bucket catalog version.')
+  if (revision === 3) return
+  if (revision > 3) throw new Error('Unsupported native bucket catalog version.')
   db.exec('pragma journal_mode=wal; begin immediate')
   try {
     if (db.prepare('pragma user_version').get()?.user_version === 0) db.exec(`
@@ -61,17 +62,33 @@ export function upgradeCatalog(db: DatabaseSync) {
       end;
       pragma user_version=2;
     `)
+    if (db.prepare('pragma user_version').get()?.user_version === 2) db.exec(`
+      alter table upload add column md5 text;
+      create table archive_replica (
+        bucket text not null, key text not null, version text not null, destination text not null,
+        remote_version text not null, sha256 text not null, verified_at integer not null,
+        primary key(bucket,key,version,destination)
+      ) without rowid;
+      pragma user_version=3;
+    `)
     db.exec('commit')
   } catch (error) { db.exec('rollback'); throw error }
+}
+
+export function archiveHeaders(db: DatabaseSync, bucket: string, key: string, version: string) {
+  const target = process.env.MEDIAEX_ARCHIVE_REPLICA_URL
+  const receipt = target && db.prepare('select 1 from archive_replica where bucket=? and key=? and version=? and destination=?').get(bucket,key,version,target)
+  return { 'mediaex-version':version, 'x-mediaex-version-id':version, 'mediaex-durability':receipt ? 'replicated' : 'pending' }
 }
 
 export async function multipart(db: DatabaseSync, req: Request, bucket: string, key: string | null, params: URLSearchParams,
   data: Buffer | null, checkQuota: (delta: number) => Promise<void>, archive = false) {
   const method = req.method
   const id = params.get('uploadId')
-  const json = (body: unknown, status = 200) => Response.json(body,{status, headers:{'Cache-Control':'no-store'}})
+  const json = (body: unknown, status = 200, headers: Record<string,string> = {}) => Response.json(body,{status, headers:{'Cache-Control':'no-store', ...headers}})
   const now = Date.now()
   if (!id && method === 'POST' && key) {
+    if (req.headers.has('content-md5') || req.headers.has('x-amz-checksum-sha256')) throw new HttpError(400,'Send whole-object checksums on multipart completion.')
     const size = Number(params.get('size'))
     const partSize = Number(params.get('partSize') ?? RELAY_PART_BYTES)
     if (![RELAY_PART_BYTES,PART_BYTES].includes(partSize)) throw new HttpError(400,'Choose 1 MiB or 8 MiB parts.')
@@ -90,7 +107,19 @@ export async function multipart(db: DatabaseSync, req: Request, bucket: string, 
     const parts = db.prepare('select number,hash as sha256,length(bytes) as size from part where upload=? order by number').all(id)
     return json({uploadId:id,key:u.key,size:u.size,partSize,expiresAt:u.etag ? null : u.expires,etag:u.etag,parts})
   }
-  if (method === 'POST' && u.etag) return json({etag:u.etag,size:u.size,sha256:u.sha256 ?? undefined,versionId:archive ? id : undefined})
+  function completed(etag: string, sha256: string | undefined) {
+    const headers: Record<string,string> = archive ? archiveHeaders(db,bucket,String(u!.key),String(id)) : {}
+    if (req.headers.has('content-md5')) headers['content-md5'] = req.headers.get('content-md5')!
+    if (sha256) headers['x-amz-checksum-sha256'] = Buffer.from(sha256,'hex').toString('base64')
+    return json({etag,size:u!.size,sha256,versionId:archive ? id : undefined},headers['mediaex-durability']==='pending' ? 202 : 200,headers)
+  }
+  if (method === 'POST' && u.etag) {
+    const expected = expectedChecksums(req.headers)
+    if ((expected.md5 && u.md5 !== expected.md5) || expected.sha256 && (!u.sha256 || Buffer.from(String(u.sha256),'hex').toString('base64') !== expected.sha256)) {
+      throw new HttpError(400,'Completion retry could not confirm the supplied checksum.')
+    }
+    return completed(String(u.etag),u.sha256 ? String(u.sha256) : undefined)
+  }
   if (u.etag) throw new HttpError(409,'Upload is already complete.')
   if (method === 'DELETE') {
     db.prepare('delete from upload where id=?').run(id)
@@ -124,18 +153,25 @@ export async function multipart(db: DatabaseSync, req: Request, bucket: string, 
     for (const part of parts) digest.update(Buffer.from(String(part.hash),'hex'))
     const etag = '"' + digest.digest('hex') + '-' + count + '"'
     let sha256: string | undefined
-    if (archive) {
+    let storedMd5: string | null = null
+    const expected = expectedChecksums(req.headers)
+    if (archive || expected.sha256 || expected.md5) {
+      const md5 = expected.md5 ? createHash('md5') : null
       const content = createHash('sha256')
       for (const row of db.prepare('select bytes from part where upload=? order by number').iterate(id)) {
         content.update(row.bytes as Uint8Array)
+        md5?.update(row.bytes as Uint8Array)
       }
       sha256 = content.digest('hex')
+      storedMd5 = md5?.digest('base64') ?? null
+      if ((expected.sha256 && Buffer.from(sha256,'hex').toString('base64') !== expected.sha256) ||
+          (expected.md5 && storedMd5 !== expected.md5)) throw new HttpError(400,'Upload checksum mismatch.')
     }
     db.prepare("insert into object(bucket,key,bytes,etag,multipart,total,version) values (?,?,x'',?,?,?,?) on conflict(bucket,key) do update set bytes=excluded.bytes,etag=excluded.etag,multipart=excluded.multipart,total=excluded.total,version=excluded.version")
       .run(bucket,u.key,etag,id,u.size,archive ? id : null)
-    db.prepare('update upload set etag=?,sha256=? where id=?').run(etag,sha256 ?? null,id)
+    db.prepare('update upload set etag=?,sha256=?,md5=? where id=?').run(etag,sha256 ?? null,storedMd5,id)
     db.exec('commit')
-    return json({etag,size:u.size,sha256,versionId:archive ? id : undefined})
+    return completed(etag,sha256)
   } catch (error) { db.exec('rollback'); throw error }
 }
 

@@ -1,9 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto'
+import { checkBytes } from './archive-integrity.mts'
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { HttpError } from './assets.mts'
-import { multipart, streamParts, upgradeCatalog, PART_BYTES } from './native-multipart.mts'
+import { archiveHeaders, multipart, streamParts, upgradeCatalog, PART_BYTES } from './native-multipart.mts'
 
 const MAX_OBJECT = PART_BYTES
 const privateHeaders = { 'Cache-Control': 'private, no-store' }
@@ -15,7 +16,7 @@ function filename(orgId: string) {
   return path.resolve(root, '.native-buckets', workspace + '.sqlite')
 }
 
-function openCatalog(orgId: string, create = false) {
+export function openCatalog(orgId: string, create = false) {
   const file = filename(orgId)
   if (!file || (!create && !existsSync(file))) return null
   if (create) mkdirSync(path.dirname(file), { recursive: true })
@@ -69,6 +70,7 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
   const method = req.method
   const params = new URL(req.url).searchParams
   if (!filename(orgId)) throw new HttpError(503, 'Mount a persistent MEDIA_DIR to enable native buckets.')
+  if ([...req.headers.keys()].some(h=>h.startsWith('x-amz-object-lock-'))) throw new HttpError(501,'S3 Object Lock requests are not supported by the native API.')
   const uploads = resource === 'uploads'
   if (parts.length > 2 || (resource && resource !== 'objects' && !uploads)) throw new HttpError(404, 'Unknown bucket route.')
   if (name && !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(name)) throw new HttpError(400, 'Use a 3 to 63 character lowercase bucket name.')
@@ -84,6 +86,7 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
   const download = !!resource && key !== null && ['GET','HEAD'].includes(method)
   if (!(uploads || list || create || put || remove || download)) throw new HttpError(405, 'Unsupported bucket operation.')
   const data = put || (uploads && method === 'PUT') ? await readUpload(req) : null
+  if (data !== null) checkBytes(req.headers,data)
   const json = (body: unknown) => Response.json(body, { headers: privateHeaders })
   const empty = () => new Response(null, { status: 204 })
   async function execute(checkQuota: (additional: number) => Promise<void>) {
@@ -123,7 +126,7 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
         const limit = Number(params.get('limit') ?? 100)
         if (!Number.isInteger(limit) || limit < 1 || limit > 1000) throw new HttpError(400, 'Limit must be between 1 and 1000.')
         const rows = db.prepare('select key,coalesce(total,length(bytes)) as size,etag from object where bucket=? and key>? and substr(key,1,length(?))=? order by key limit ?').all(name, after, prefix, prefix, limit+1)
-        return json({ objects: rows.slice(0,limit), nextAfter: rows.length > limit ? rows[limit-1].key : null })
+        return json({ mode:bucket.archive ? 'archive' : 'standard', objects: rows.slice(0,limit), nextAfter: rows.length > limit ? rows[limit-1].key : null })
       }
       if (data !== null) {
         const existing = db.prepare('select coalesce(total,length(bytes)) as size from object where bucket=? and key=?').get(name,key)
@@ -132,7 +135,7 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
         const etag = '"' + createHash('sha256').update(data).digest('hex') + '"'
         const versionId = bucket.archive ? randomUUID() : null
         db.prepare('insert into object(bucket,key,bytes,etag,version) values (?,?,?,?,?) on conflict(bucket,key) do update set bytes=excluded.bytes,etag=excluded.etag,multipart=null,total=null,version=excluded.version').run(name,key,data,etag,versionId)
-        return new Response(null, { status: 204, headers: { ETag: etag, ...(versionId && {'x-mediaex-version-id': versionId, 'x-mediaex-sha256': etag.slice(1,-1)}) } })
+        return new Response(null, { status: versionId ? 202 : 204, headers: { ETag: etag, ...(req.headers.has('content-md5') && {'content-md5':req.headers.get('content-md5')!}), 'x-amz-checksum-sha256':Buffer.from(etag.slice(1,-1),'hex').toString('base64'), ...(versionId && {...archiveHeaders(db,name,String(key),versionId), 'x-mediaex-sha256': etag.slice(1,-1)}) } })
       }
       if (remove) {
         db.prepare('delete from object where bucket=? and key=?').run(name,key)
@@ -147,9 +150,12 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
       const size = Number(object.size)
       const headers = new Headers({ ...privateHeaders, ETag: String(object.etag), 'Accept-Ranges':'bytes', 'Content-Type':'application/octet-stream', 'Content-Disposition':'attachment' })
       if (object.version) {
-        headers.set('x-mediaex-version-id',String(object.version))
+        for (const [header,value] of Object.entries(archiveHeaders(db,name,String(key),String(object.version)))) headers.set(header,value)
         const sha256 = object.multipart ? db.prepare('select sha256 from upload where id=?').get(object.multipart)?.sha256 : String(object.etag).slice(1,-1)
-        if (sha256) headers.set('x-mediaex-sha256',String(sha256))
+        if (sha256) {
+          headers.set('x-mediaex-sha256',String(sha256))
+          headers.set('x-amz-checksum-sha256',Buffer.from(String(sha256),'hex').toString('base64'))
+        }
       }
       if (req.headers.get('if-none-match') === object.etag) return new Response(null,{status:304,headers})
       let start = 0, end = size - 1
