@@ -77,8 +77,9 @@ export function upgradeCatalog(db: DatabaseSync) {
 
 export function archiveHeaders(db: DatabaseSync, bucket: string, key: string, version: string) {
   const target = process.env.MEDIAEX_ARCHIVE_REPLICA_URL
-  const receipt = target && db.prepare('select 1 from archive_replica where bucket=? and key=? and version=? and destination=?').get(bucket,key,version,target)
-  return { 'mediaex-version':version, 'x-mediaex-version-id':version, 'mediaex-durability':receipt ? 'replicated' : 'pending' }
+  const receipt = target && db.prepare('select remote_version from archive_replica where bucket=? and key=? and version=? and destination=?').get(bucket,key,version,target)
+  const recovery: Record<string,string> = receipt ? {'mediaex-replica-version':String(receipt.remote_version)} : {}
+  return { ...recovery, 'mediaex-version':version, 'x-mediaex-version-id':version, 'mediaex-durability':receipt ? 'replicated' : 'pending' }
 }
 
 export async function multipart(db: DatabaseSync, req: Request, bucket: string, key: string | null, params: URLSearchParams,

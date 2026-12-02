@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { replicaBase, replicaKey } from './archive-replica-location.mjs'
 import { pathToFileURL } from 'node:url'
 import { nativeBuckets, openCatalog } from '../backend/media/native-buckets.mts'
 
@@ -8,10 +9,8 @@ const versionPattern = /^[a-f0-9-]{36}$/
 // Run with one explicitly enrolled workspace and source bucket. The destination credential
 // belongs to a separately provisioned archive. Only the operator can write local receipts.
 export async function replicateArchive(workspace, bucket, destination, token, send = fetch) {
-  const base = new URL(destination)
-  if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash ||
-      !/^\/api\/v1\/buckets\/[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(base.pathname) ||
-      base.pathname.endsWith('/'+bucket) || !token || !workspace || !bucket) {
+  const base = replicaBase(destination)
+  if (base.pathname.endsWith('/'+bucket) || !token || !workspace || !bucket) {
     throw new Error('Supply a distinct HTTPS archive bucket and a private destination credential.')
   }
   const db = openCatalog(workspace)
@@ -45,7 +44,7 @@ export async function replicateArchive(workspace, bucket, destination, token, se
       const meta = await local(row,'HEAD')
       const digest = meta.headers.get('x-mediaex-sha256')
       if (!digest || !versionPattern.test(row.version)) throw new Error('Source version lacks a fingerprint.')
-      const key = 'agreements/'+createHash('sha256').update(JSON.stringify([workspace,bucket])).digest('hex')+'/'+row.version
+      const key = replicaKey(workspace,bucket,row.version)
       let head = await remote('HEAD','objects',{key})
       if (head.status === 404) {
         if (row.size <= partSize) {

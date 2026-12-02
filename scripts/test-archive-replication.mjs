@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { createHash, randomBytes } from 'node:crypto'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import test from 'node:test'
+import { recoverArchive } from './recover-native-archive.mjs'
 import { nativeBuckets } from '../backend/media/native-buckets.mts'
 import { replicateArchive } from './replicate-native-archive.mjs'
 
@@ -25,7 +26,9 @@ test('receipt is pending until a second catalog serves identical version-pinned 
     return nativeBuckets(req,org,resource?[bucket,resource]:[bucket],run=>run(async()=>{}))
   }
   await local('signex','originals','PUT',null,{mode:'archive'})
+  process.env.MEDIA_DIR=path.join(root,'secondary')
   await local('backup','recovery','PUT',null,{mode:'archive'})
+  process.env.MEDIA_DIR=root
   const key='documents/contract'
   const bytes=randomBytes(1024*1024+1)
   const digest=createHash('sha256').update(bytes).digest('base64')
@@ -36,17 +39,18 @@ test('receipt is pending until a second catalog serves identical version-pinned 
   assert.ok(version)
   const head=()=>local('signex','originals','HEAD','objects',{key,versionId:version})
   let corrupt=true
-  let replicaRead
+  const secondary=path.join(root,'secondary')
   async function transport(url,init) {
     const resource=url.pathname.split('/').pop()
+    const previous=process.env.MEDIA_DIR
+    process.env.MEDIA_DIR=secondary
     try {
       const response=await local('backup','recovery',init.method,resource,Object.fromEntries(url.searchParams),init.body,init.headers)
       if(init.method==='GET' && resource==='objects' && url.searchParams.has('versionId')) {
-        replicaRead=Object.fromEntries(url.searchParams)
         if(corrupt) {await response.body.cancel(); return new Response('bad')}
       }
       return response
-    } catch(error) {return new Response(null,{status:error.status || 500})}
+    } catch(error) {return new Response(null,{status:error.status || 500})} finally {process.env.MEDIA_DIR=previous}
   }
   const replicate=()=>replicateArchive('signex','originals',target,'fixture-token',transport)
   await assert.rejects(replicate(),/integrity verification/)
@@ -55,6 +59,14 @@ test('receipt is pending until a second catalog serves identical version-pinned 
   assert.equal(await replicate(),1)
   assert.equal(await replicate(),0)
   assert.equal((await head()).headers.get('mediaex-durability'),'replicated')
-  const recovered=await local('backup','recovery','GET','objects',replicaRead)
-  assert.deepEqual(Buffer.from(await recovered.arrayBuffer()),bytes)
+  const replicaVersion=(await head()).headers.get('mediaex-replica-version')
+  const directory=path.join(root,'recovered')
+  const receipt={workspace:'signex',bucket:'originals',version,replicaVersion,sha256:createHash('sha256').update(bytes).digest('hex'),destination:target,token:'fixture-token',directory}
+  process.env.MEDIA_DIR=path.join(root,'offline')
+  await assert.rejects(head(),{status:404})
+  await assert.rejects(recoverArchive({...receipt,workspace:'another-customer'},transport),/HTTP 404/)
+  await assert.rejects(recoverArchive({...receipt,sha256:'0'.repeat(64)},transport),/verification/)
+  await recoverArchive(receipt,transport)
+  assert.deepEqual(await readFile(path.join(directory,'object')),bytes)
+  assert.equal(JSON.parse(await readFile(path.join(directory,'verified.json'),'utf8')).version,version)
 })
