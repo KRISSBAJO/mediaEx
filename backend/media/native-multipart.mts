@@ -10,8 +10,8 @@ const TTL = 7 * 24 * 60 * 60 * 1000
 
 export function upgradeCatalog(db: DatabaseSync) {
   const revision = Number(db.prepare('pragma user_version').get()?.user_version)
-  if (revision === 3) return
-  if (revision > 3) throw new Error('Unsupported native bucket catalog version.')
+  if (revision === 4) return
+  if (revision > 4) throw new Error('Unsupported native bucket catalog version.')
   db.exec('pragma journal_mode=wal; begin immediate')
   try {
     if (db.prepare('pragma user_version').get()?.user_version === 0) db.exec(`
@@ -71,6 +71,31 @@ export function upgradeCatalog(db: DatabaseSync) {
       ) without rowid;
       pragma user_version=3;
     `)
+    if (db.prepare('pragma user_version').get()?.user_version === 3) {
+      db.exec(`
+        alter table bucket add column retention_days integer;
+        create table object_protection(bucket text not null,key text not null,version text not null,retain_until integer not null,held integer not null default 0, primary key(bucket,key,version)) without rowid;
+        create table protection_event(bucket text,key text,version text,actor text,operation text,retain_until integer,held integer,at integer);
+        drop trigger archive_delete;
+        create trigger remove_historical_chunks after delete on object_history when old.multipart is not null begin
+          delete from upload where id=old.multipart;
+        end;
+      `)
+      for (const table of ['object','object_history']) db.exec(`
+        create trigger guard_delete_${table} before delete on ${table} when old.version is not null and not exists (
+          select 1 from object_protection where bucket=old.bucket and key=old.key and version=old.version
+          and held=0 and retain_until<=unixepoch('subsec')*1000
+        ) begin select raise(abort,'Archived version is protected'); end;
+      `)
+      for (const op of ['insert','update']) db.exec(`
+        create trigger initialize_protection_${op} after ${op} on object when new.version is not null begin
+          insert into object_protection(bucket,key,version,retain_until)
+            select new.bucket,new.key,new.version,cast(unixepoch('subsec')*1000 as integer)+retention_days*86400000
+            from bucket where name=new.bucket and retention_days is not null;
+        end;
+      `)
+      db.exec('pragma user_version=4')
+    }
     db.exec('commit')
   } catch (error) { db.exec('rollback'); throw error }
 }

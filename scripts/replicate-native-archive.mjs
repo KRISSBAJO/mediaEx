@@ -36,7 +36,8 @@ export async function replicateArchive(workspace, bucket, destination, token, se
   try {
     if (!db.prepare('select archive from bucket where name=?').get(bucket)?.archive) throw new Error('Source must be an archive.')
     const listing = await checked(await remote('GET','objects',{limit:'1'}),[200])
-    if ((await listing.json()).mode !== 'archive') throw new Error('Destination must be a versioned archive.')
+    const policy = await listing.json()
+    if (policy.mode !== 'archive' || policy.retentionDays != null) throw new Error('Destination must be a permanent archive.')
     const rows = db.prepare(`select key,version,coalesce(total,length(bytes)) size from object_versions v
       where bucket=? and not exists (select 1 from archive_replica r where r.bucket=v.bucket and
       r.key=v.key and r.version=v.version and r.destination=?) order by version limit 100`).all(bucket,destination)

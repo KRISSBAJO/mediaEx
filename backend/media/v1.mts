@@ -73,7 +73,7 @@ export function handleV1(req: Request, parts: string[]) {
         return inWorkspaceTransaction(a.orgId, client => run(async additional => {
           if (additional > 0) await assertStorage(client, a.orgId, additional, plan)
         }))
-      })
+      }, a.keyId)
     }
     if (area === 'references' && parts.length === 3) return reference(req,a)
     if (parts.length > ((area === 'uploads' && sub === 'parts') || (area === 'assets' && sub === 'captions') ? 6 : 5)) throw new HttpError(404, 'Not found')
