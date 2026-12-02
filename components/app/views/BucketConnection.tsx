@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { request } from '../library'
 
-export default function BucketConnection({bucket,workspaceId}:{bucket:string;workspaceId:string}) {
+export default function BucketConnection({bucket,workspaceId,archive=false}:{bucket:string;workspaceId:string;archive?:boolean}) {
   const [open,setOpen]=useState(false)
   const [name,setName]=useState((bucket.slice(0,36)+'-app'))
   const [secret,setSecret]=useState('')
@@ -29,6 +29,12 @@ export default function BucketConnection({bucket,workspaceId}:{bucket:string;wor
     const headers={authorization:'Bearer '+secret}
     const options={headers,redirect:'error',credentials:'omit',cache:'no-store'} as const
     try {
+      if (archive) {
+        const read = await fetch('/api/v1/buckets/'+encodeURIComponent(bucket)+'/objects?limit=1',options)
+        if (!read.ok) throw Error('Archive access check failed (HTTP '+read.status+').')
+        setNotice('Verified read access to '+bucket+'.')
+        return
+      }
       const write=await fetch(path,{...options,method:'PUT',headers:{...headers,'if-none-match':'*'},body:value})
       if(!write.ok)throw Error('Test upload failed (HTTP '+write.status+').')
       try {
@@ -44,7 +50,7 @@ export default function BucketConnection({bucket,workspaceId}:{bucket:string;wor
   }
 
   function configuration(){
-    return ['MEDIAEX_URL='+window.location.origin,'MEDIAEX_BUCKET='+bucket,'MEDIAEX_API_KEY='+secret,'ATTACHMENTS_STORE=mediaex'].join('\n')
+    return ['MEDIAEX_URL='+window.location.origin,'MEDIAEX_BUCKET='+bucket,'MEDIAEX_API_KEY='+secret,...(archive ? [] : ['ATTACHMENTS_STORE=mediaex'])].join('\n')
   }
   async function copy(){
     try {await navigator.clipboard.writeText(configuration());setNotice('Server settings copied. Store them in your app’s private environment.')}
@@ -54,12 +60,12 @@ export default function BucketConnection({bucket,workspaceId}:{bucket:string;wor
   return <div className="stack">
     {secret ? <>
       <p>Your key is ready. Copy its settings before closing this panel.</p>
-      <div><button className="btn btn-ghost" disabled={busy} onClick={verify}>Test connection</button>{' '}
+      <div><button className="btn btn-ghost" disabled={busy} onClick={verify}>{archive ? 'Test read access' : 'Test connection'}</button>{' '}
       <button className="btn btn-primary" onClick={copy}>Copy app settings</button></div>
       {manualCopy && <textarea aria-label="Private server settings" readOnly value={configuration()} rows={4}/>}
     </> : <form onSubmit={issue}>
       <label>App key name <input required minLength={2} maxLength={40} pattern="[a-z0-9][a-z0-9\x2d]{1,39}" value={name} onChange={e=>setName(e.target.value)}/></label>
-      <p>This key can read, write and delete files in {bucket}. Store it on the app server.</p>
+      <p>{archive ? 'This key can read and add versions in' : 'This key can read, write and delete files in'} {bucket}. Store it on the app server.</p>
       <button className="btn btn-primary" disabled={busy}>Create bucket key</button>
     </form>}
     {notice && <p role="status">{notice}</p>}
