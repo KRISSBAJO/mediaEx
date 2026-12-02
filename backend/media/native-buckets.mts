@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -37,7 +37,7 @@ function openCatalog(orgId: string, create = false) {
 export function bucketUsage(orgId: string) {
   const db = openCatalog(orgId)
   if (!db) return 0
-  try { return Number(db.prepare('select (select coalesce(sum(length(bytes)),0) from object) + (select coalesce(sum(length(bytes)),0) from part) as total').get()!.total) }
+  try { return Number(db.prepare('select (select coalesce(sum(length(bytes)),0) from object) + (select coalesce(sum(length(bytes)),0) from part) + (select coalesce(sum(length(bytes)),0) from object_history) as total').get()!.total) }
   finally { db.close() }
 }
 
@@ -74,6 +74,9 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
   if (name && !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(name)) throw new HttpError(400, 'Use a 3 to 63 character lowercase bucket name.')
   const key = params.get('key')
   if (key !== null && (!resource || !key || key.includes('\0') || Buffer.byteLength(key) > 1024)) throw new HttpError(400, 'Invalid object key.')
+  const version = params.get('versionId')
+  if (version !== null && (!key || resource !== 'objects' || !['GET','HEAD'].includes(method))) throw new HttpError(400,'versionId requires an object read.')
+  if (params.has('mode') && (method !== 'PUT' || !name || resource || params.get('mode') !== 'archive')) throw new HttpError(400,'Use mode=archive when creating an archive bucket.')
   const list = method === 'GET' && key === null
   const create = !!name && !resource && method === 'PUT'
   const put = !!resource && key !== null && method === 'PUT'
@@ -92,13 +95,22 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
     let streamOwnsCatalog = false
     try {
       if (method !== 'GET' && method !== 'HEAD') db.prepare('delete from upload where etag is null and expires<=?').run(Date.now())
-      if (!name) return json({ buckets: db.prepare('select name from bucket order by name').all() })
+      if (!name) return json({ buckets: db.prepare('select name,archive from bucket order by name').all() })
       if (create) {
-        db.prepare('insert into bucket(name) values (?) on conflict do nothing').run(name)
+        const archive = Number(params.get('mode') === 'archive')
+        db.prepare('insert into bucket(name,archive) values (?,?) on conflict do nothing').run(name,archive)
+        if (archive && !db.prepare('select archive from bucket where name=?').get(name)?.archive) throw new HttpError(409,'Use a new bucket name for archive storage.')
         return empty()
       }
-      if (!db.prepare('select 1 from bucket where name=?').get(name)) throw new HttpError(404, 'Bucket does not exist.')
-      if (uploads) return await multipart(db,req,name,key,params,data,checkQuota)
+      const bucket = db.prepare('select archive from bucket where name=?').get(name)
+      if (!bucket) throw new HttpError(404, 'Bucket does not exist.')
+      if (params.has('versions')) {
+        if (!bucket.archive || resource !== 'objects' || method !== 'GET' || !key || version !== null) throw new HttpError(400,'List versions for one archived object key.')
+        const rows = db.prepare('select version,etag,coalesce(total,length(bytes)) as size from object_versions where bucket=? and key=? and version>? order by version limit 101').all(name,key,params.get('after') ?? '')
+        return json({versions:rows.slice(0,100),nextAfter:rows.length > 100 ? rows[99].version : null})
+      }
+      if (uploads) return await multipart(db,req,name,key,params,data,checkQuota,Boolean(bucket.archive))
+      if (bucket.archive && remove) throw new HttpError(409,'Archive buckets and their objects cannot be deleted.')
       if (!resource && remove) {
         if (db.prepare('select 1 from upload where bucket=? and etag is null limit 1').get(name)) throw new HttpError(409,'Abort pending uploads before deleting this bucket.')
         if (db.prepare('select 1 from object where bucket=? limit 1').get(name)) throw new HttpError(409, 'Empty the bucket before deleting it.')
@@ -116,10 +128,11 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
       if (data !== null) {
         const existing = db.prepare('select coalesce(total,length(bytes)) as size from object where bucket=? and key=?').get(name,key)
         if (existing && req.headers.get('if-none-match') === '*') throw new HttpError(412, 'Object already exists.')
-        await checkQuota(data.length - Number(existing?.size ?? 0))
+        await checkQuota(data.length - (bucket.archive ? 0 : Number(existing?.size ?? 0)))
         const etag = '"' + createHash('sha256').update(data).digest('hex') + '"'
-        db.prepare('insert into object(bucket,key,bytes,etag) values (?,?,?,?) on conflict(bucket,key) do update set bytes=excluded.bytes,etag=excluded.etag,multipart=null,total=null').run(name,key,data,etag)
-        return new Response(null, { status: 204, headers: { ETag: etag } })
+        const versionId = bucket.archive ? randomUUID() : null
+        db.prepare('insert into object(bucket,key,bytes,etag,version) values (?,?,?,?,?) on conflict(bucket,key) do update set bytes=excluded.bytes,etag=excluded.etag,multipart=null,total=null,version=excluded.version').run(name,key,data,etag,versionId)
+        return new Response(null, { status: 204, headers: { ETag: etag, ...(versionId && {'x-mediaex-version-id': versionId, 'x-mediaex-sha256': etag.slice(1,-1)}) } })
       }
       if (remove) {
         db.prepare('delete from object where bucket=? and key=?').run(name,key)
@@ -127,10 +140,17 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
       }
       // Read metadata and bytes from one snapshot so an overwrite cannot mix revisions.
       db.exec('begin')
-      const object = db.prepare('select coalesce(total,length(bytes)) as size,etag,multipart from object where bucket=? and key=?').get(name,key)
+      const source = version === null ? 'object where bucket=? and key=?' : 'object_versions where bucket=? and key=? and version=?'
+      const selection = version === null ? [name,key] : [name,key,version]
+      const object = db.prepare(`select coalesce(total,length(bytes)) as size,etag,multipart,version from ${source}`).get(...selection)
       if (!object) throw new HttpError(404, 'Object does not exist.')
       const size = Number(object.size)
       const headers = new Headers({ ...privateHeaders, ETag: String(object.etag), 'Accept-Ranges':'bytes', 'Content-Type':'application/octet-stream', 'Content-Disposition':'attachment' })
+      if (object.version) {
+        headers.set('x-mediaex-version-id',String(object.version))
+        const sha256 = object.multipart ? db.prepare('select sha256 from upload where id=?').get(object.multipart)?.sha256 : String(object.etag).slice(1,-1)
+        if (sha256) headers.set('x-mediaex-sha256',String(sha256))
+      }
       if (req.headers.get('if-none-match') === object.etag) return new Response(null,{status:304,headers})
       let start = 0, end = size - 1
       const range = req.headers.get('range')
@@ -150,7 +170,7 @@ export async function nativeBuckets(req: Request, orgId: string, parts: string[]
         streamOwnsCatalog = true
         return new Response(body,{status:range === null ? 200 : 206,headers})
       }
-      const bytes = method === 'HEAD' ? null : db.prepare('select substr(bytes,?,?) as data from object where bucket=? and key=?').get(start+1,length,name,key)!.data as Uint8Array<ArrayBuffer>
+      const bytes = method === 'HEAD' ? null : db.prepare(`select substr(bytes,?,?) as data from ${source}`).get(start+1,length,...selection)!.data as Uint8Array<ArrayBuffer>
       return new Response(bytes,{status:range === null ? 200 : 206,headers})
     } finally { if (!streamOwnsCatalog) db.close() }
   }

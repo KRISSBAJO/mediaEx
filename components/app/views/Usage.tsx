@@ -87,8 +87,9 @@ function Report({ data }: { data: OperationsReport }) {
 }
 
 function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
+  const [archive,setArchive] = useState(false)
   const [creating,setCreating] = useState(false)
-  const [buckets,setBuckets] = useState<{name:string}[] | null>(null)
+  const [buckets,setBuckets] = useState<{name:string;archive?:number}[] | null>(null)
   const [name,setName] = useState('')
   const [busy,setBusy] = useState(false)
   const [message,setMessage] = useState('')
@@ -96,7 +97,7 @@ function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
   const [reload,setReload] = useState(0)
   useEffect(()=>{
     const controller = new AbortController()
-    request<{buckets:{name:string}[]}>('/api/uploads/buckets',{signal:controller.signal,headers:{'x-mediaex-workspace':workspaceId}})
+    request<{buckets:{name:string;archive?:number}[]}>('/api/uploads/buckets',{signal:controller.signal,headers:{'x-mediaex-workspace':workspaceId}})
       .then(data=>{if(!controller.signal.aborted)setBuckets(data.buckets)})
       .catch(e=>{if(!controller.signal.aborted)setError(e.message)})
     return ()=>controller.abort()
@@ -106,16 +107,20 @@ function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
     if(busy)return
     setBusy(true);setMessage('');setError('')
     try {
-      await request('/api/uploads/buckets/'+encodeURIComponent(name),{method:'PUT',headers:{'x-mediaex-workspace':workspaceId}})
-      setMessage(name+' is ready.');setName('');setCreating(false);setReload(v=>v+1)
+      await request('/api/uploads/buckets/'+encodeURIComponent(name)+(archive?'?mode=archive':''),{method:'PUT',headers:{'x-mediaex-workspace':workspaceId}})
+      setMessage(name+' is ready.');setName('');setArchive(false);setCreating(false);setReload(v=>v+1)
     } catch(e){setError(e instanceof Error?e.message:'Could not create bucket.')}
     finally {setBusy(false)}
   }
   return <Card title="MediaEX buckets" action={<button type="button" className="btn btn-ghost btn-sm" aria-expanded={creating} onClick={()=>setCreating(!creating)}>{creating ? 'Cancel' : '+ Create bucket'}</button>}>
 
-    {buckets?.length ? <ul className={styles.buckets}>{buckets.map(b=><li key={b.name}><span className={styles.bucketName}><span aria-hidden="true" className={styles.bucketIcon}>▤</span><span><strong>{b.name}</strong><small>Private bucket</small></span></span>{' '}<BucketConnection bucket={b.name} workspaceId={workspaceId}/></li>)}</ul> :
+    {buckets?.length ? <ul className={styles.buckets}>{buckets.map(b=><li key={b.name}><span className={styles.bucketName}><span aria-hidden="true" className={styles.bucketIcon}>▤</span><span><strong>{b.name}</strong><small>{b.archive ? 'Versioned archive' : 'Private bucket'}</small></span></span>{' '}<BucketConnection archive={Boolean(b.archive)} bucket={b.name} workspaceId={workspaceId}/></li>)}</ul> :
       <p className="quiet-note">{buckets?'No buckets yet.':error?'':'Loading buckets…'}</p>}
     {creating && <form className={styles.create} onSubmit={create}><label>Bucket name <input required minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9\x2d]{1,61}[a-z0-9]" title="3–63 lowercase letters, numbers or hyphens. Start and end with a letter or number." placeholder="my-app-files" autoFocus value={name} onChange={e=>setName(e.target.value)}/></label>{' '}
+      <label>Storage policy<select value={archive?'archive':'standard'} onChange={e=>setArchive(e.target.value==='archive')}>
+        <option value="standard">Standard</option><option value="archive">Archive: keep every version</option>
+      </select></label>
+      {archive && <p>Archive files and their versions are permanently retained through this API. Every version counts toward storage.</p>}
       <button type="submit" className="btn btn-primary" disabled={busy || !name}>{busy?'Creating…':'Create bucket'}</button></form>}
     {message && <p role="status">{message}</p>}{error && <p role="alert" className="banner is-bad">{error}</p>}
   </Card>

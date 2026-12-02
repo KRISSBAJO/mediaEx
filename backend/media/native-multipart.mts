@@ -8,7 +8,9 @@ const MAX_PARTS = 10_000
 const TTL = 7 * 24 * 60 * 60 * 1000
 
 export function upgradeCatalog(db: DatabaseSync) {
-  if (db.prepare('pragma user_version').get()?.user_version === 1) return
+  const revision = Number(db.prepare('pragma user_version').get()?.user_version)
+  if (revision === 2) return
+  if (revision > 2) throw new Error('Unsupported native bucket catalog version.')
   db.exec('pragma journal_mode=wal; begin immediate')
   try {
     if (db.prepare('pragma user_version').get()?.user_version === 0) db.exec(`
@@ -30,12 +32,41 @@ export function upgradeCatalog(db: DatabaseSync) {
       end;
       pragma user_version=1;
     `)
+    if (db.prepare('pragma user_version').get()?.user_version === 1) db.exec(`
+      alter table upload add column sha256 text;
+      alter table bucket add column archive integer not null default 0;
+      alter table object add column version text;
+      create table object_history(
+        bucket text not null, key text not null, version text not null, bytes blob not null,
+        etag text not null, multipart text, total integer, primary key(bucket,key,version)
+      ) without rowid;
+      create view object_versions as
+        select bucket,key,version,bytes,etag,multipart,total from object where version is not null
+        union all select bucket,key,version,bytes,etag,multipart,total from object_history;
+      create trigger archive_insert before insert on object
+        when (select archive from bucket where name=new.bucket)=1 and new.version is null begin
+        select raise(abort,'Archive writes require a version ID');
+      end;
+      create trigger preserve_version before update on object when old.version is not null begin
+        select case when new.version is null or new.version=old.version then raise(abort,'Archive version is immutable') end;
+        insert into object_history values(old.bucket,old.key,old.version,old.bytes,old.etag,old.multipart,old.total);
+      end;
+      create trigger archive_delete before delete on object when old.version is not null begin
+        select raise(abort,'Archived objects cannot be deleted');
+      end;
+      drop trigger replace_chunks;
+      create trigger replace_chunks after update of multipart on object
+        when old.version is null and old.multipart is not null and old.multipart is not new.multipart begin
+        delete from upload where id=old.multipart;
+      end;
+      pragma user_version=2;
+    `)
     db.exec('commit')
   } catch (error) { db.exec('rollback'); throw error }
 }
 
 export async function multipart(db: DatabaseSync, req: Request, bucket: string, key: string | null, params: URLSearchParams,
-  data: Buffer | null, checkQuota: (delta: number) => Promise<void>) {
+  data: Buffer | null, checkQuota: (delta: number) => Promise<void>, archive = false) {
   const method = req.method
   const id = params.get('uploadId')
   const json = (body: unknown, status = 200) => Response.json(body,{status, headers:{'Cache-Control':'no-store'}})
@@ -59,7 +90,7 @@ export async function multipart(db: DatabaseSync, req: Request, bucket: string, 
     const parts = db.prepare('select number,hash as sha256,length(bytes) as size from part where upload=? order by number').all(id)
     return json({uploadId:id,key:u.key,size:u.size,partSize,expiresAt:u.etag ? null : u.expires,etag:u.etag,parts})
   }
-  if (method === 'POST' && u.etag) return json({etag:u.etag,size:u.size})
+  if (method === 'POST' && u.etag) return json({etag:u.etag,size:u.size,sha256:u.sha256 ?? undefined,versionId:archive ? id : undefined})
   if (u.etag) throw new HttpError(409,'Upload is already complete.')
   if (method === 'DELETE') {
     db.prepare('delete from upload where id=?').run(id)
@@ -92,11 +123,19 @@ export async function multipart(db: DatabaseSync, req: Request, bucket: string, 
     const digest = createHash('sha256')
     for (const part of parts) digest.update(Buffer.from(String(part.hash),'hex'))
     const etag = '"' + digest.digest('hex') + '-' + count + '"'
-    db.prepare("insert into object(bucket,key,bytes,etag,multipart,total) values (?,?,x'',?,?,?) on conflict(bucket,key) do update set bytes=excluded.bytes,etag=excluded.etag,multipart=excluded.multipart,total=excluded.total")
-      .run(bucket,u.key,etag,id,u.size)
-    db.prepare('update upload set etag=? where id=?').run(etag,id)
+    let sha256: string | undefined
+    if (archive) {
+      const content = createHash('sha256')
+      for (const row of db.prepare('select bytes from part where upload=? order by number').iterate(id)) {
+        content.update(row.bytes as Uint8Array)
+      }
+      sha256 = content.digest('hex')
+    }
+    db.prepare("insert into object(bucket,key,bytes,etag,multipart,total,version) values (?,?,x'',?,?,?,?) on conflict(bucket,key) do update set bytes=excluded.bytes,etag=excluded.etag,multipart=excluded.multipart,total=excluded.total,version=excluded.version")
+      .run(bucket,u.key,etag,id,u.size,archive ? id : null)
+    db.prepare('update upload set etag=?,sha256=? where id=?').run(etag,sha256 ?? null,id)
     db.exec('commit')
-    return json({etag,size:u.size})
+    return json({etag,size:u.size,sha256,versionId:archive ? id : undefined})
   } catch (error) { db.exec('rollback'); throw error }
 }
 

@@ -302,7 +302,7 @@ Use a workspace bearer key on every request. Read and upload keys can list and d
 | GET or HEAD | `/api/v1/buckets/{name}/objects?key={encoded-key}` | Download bytes or inspect headers, with single byte-range support |
 | DELETE | `/api/v1/buckets/{name}/objects?key={encoded-key}` | Remove an object |
 
-Object writes replace the current bytes atomically. Native bucket objects and staged parts count toward workspace storage. Bucket objects have a separate lifecycle from Library media assets and currently have no object version history. To make a consistent cold backup, stop all writers and copy the full volume including hidden files. Restore it together with the corresponding workspace database to retain workspace identities and access. This API uses MediaEX bearer keys. AWS CLI compatibility remains open.
+Object writes replace the current bytes atomically. Native bucket objects and staged parts count toward workspace storage. Bucket objects have a separate lifecycle from Library media assets and ordinary buckets replace the current version on write. To make a consistent cold backup, stop all writers and copy the full volume including hidden files. Restore it together with the corresponding workspace database to retain workspace identities and access. This API uses MediaEX bearer keys. AWS CLI compatibility remains open.
 
 ### Resumable native uploads
 
@@ -315,6 +315,12 @@ Use `/api/v1/buckets/{name}/uploads` with the operations below. Store the upload
 | GET | `uploadId=…` | Read the ordered part numbers, sizes and checksums. Verify local chunks against acknowledged parts and resend missing parts in any order. |
 | POST | `uploadId=…` | Publish all parts atomically under the original key. Missing parts return 409. Repeating completion returns the same receipt while that version is current. The multipart ETag identifies the ordered part hashes. |
 | DELETE | `uploadId=…` | Abort an unfinished upload and release its staged storage. |
+
+**Archive buckets.** Create a fresh bucket with `PUT /api/v1/buckets/<name>?mode=archive` or select Archive when creating a bucket in Storage & usage. An archive retains every completed write. Deletion through the bucket API is disabled and retained bytes continue to count toward quota. The storage host administrator can still modify the volume. This mode currently has no expiration or legal-hold management.
+
+Single PUT returns `x-mediaex-version-id` and `x-mediaex-sha256`. Multipart completion returns `versionId` and `sha256`, including on completion retry. The checksum covers the full uploaded bytes. Persist the version ID alongside the agreement record. GET and HEAD on `objects?key=...&versionId=...` select an exact version. List versions with `objects?key=...&versions=1` and pass the returned `nextAfter` as `after` for the next page.
+
+For one native catalog, run `node scripts/backup-native-catalog.mjs <catalog.sqlite> <new-snapshot-directory>`. The SQLite online backup includes committed object metadata, bytes and parts. Use only snapshots with a valid complete.json marker. Workspace identity, application database records and encryption keys require their own recovery procedure. A local snapshot provides no independent host redundancy.
 
 Each acknowledged part extends the session for seven days. Expired sessions become unavailable and the next native bucket write in that workspace reclaims their staged data. Readers can keep streaming the previous version during replacement. GET can stream a whole multipart object or a range across parts. Use a persistent local filesystem supporting SQLite WAL locks, with all replicas serving a workspace pinned to that same storage owner.
 

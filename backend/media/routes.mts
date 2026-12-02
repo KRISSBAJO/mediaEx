@@ -498,7 +498,8 @@ export async function handleMedia(req: Request, pathname: string): Promise<Respo
     if (!['owner','admin'].includes(actor.role)) throw new HttpError(403,'Only workspace owners and admins can manage buckets.')
     const list = m === 'GET' && parts.length === 3
     const create = m === 'PUT' && parts.length === 4
-    if ((!list && !create) || new URL(req.url).search) throw new HttpError(405,'Unsupported dashboard bucket operation.')
+    const query = new URL(req.url).search
+    if ((!list && !create) || (query && !(create && query === '?mode=archive'))) throw new HttpError(405,'Unsupported dashboard bucket operation.')
     if (req.headers.get('x-mediaex-workspace') !== actor.orgId) throw new HttpError(409,'Workspace changed. Refresh the page.')
     return nativeBuckets(req, actor.orgId, parts.slice(3), run =>
       inWorkspaceTransaction(actor.orgId, client => run(async additional => {
