@@ -4,7 +4,7 @@ import { requireSiteAdmin } from '@/lib/session'
 import '../dashboard/dashboard.css'
 
 export const metadata: Metadata = {
-  title: { template: '%s · Site admin · MediaEX', default: 'Site admin · MediaEX' },
+  title: { template: '%s · Site admin · FileTub', default: 'Site admin · FileTub' },
   robots: { index: false, follow: false },
 }
 

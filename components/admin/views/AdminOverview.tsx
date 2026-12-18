@@ -47,7 +47,7 @@ export default function AdminOverview() {
 
   return (
     <>
-      <PageHead title="Platform overview" sub="Everyone on MediaEX: accounts, workspaces, media and revenue." />
+      <PageHead title="Platform overview" sub="Everyone on FileTub: accounts, workspaces, media and revenue." />
       <div className="grid-ruled stat-tiles">
         <StatTile label="Users" value={k.users.toLocaleString('en-US')} unit={k.newUsers7d ? `+${k.newUsers7d} this week` : undefined} points={data.signups.map((s) => ({ label: s.day, value: s.users }))} />
         <StatTile label="Workspaces" value={k.workspaces.toLocaleString('en-US')} unit={`${k.paidWorkspaces} paid`} />

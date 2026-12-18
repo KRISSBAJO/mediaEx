@@ -56,7 +56,7 @@ export default function Uploads() {
 
   return (
     <>
-      <PageHead title="Uploads" sub="Drop files to ingest them. MediaEX analyses, encodes and packages each one for streaming.">
+      <PageHead title="Uploads" sub="Drop files to ingest them. FileTub analyses, encodes and packages each one for streaming.">
         {presets.length > 0 && <label className="upload-target"><span>Upload preset</span>
           <select className="select" value={presetId} onChange={e => setPresetId(e.target.value)}>
             <option value="">Workspace default{presets.find(p => p.isDefault) ? ' · ' + presets.find(p => p.isDefault)!.name : ''}</option>

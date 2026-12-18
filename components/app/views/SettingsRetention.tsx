@@ -289,7 +289,7 @@ export default function SettingsRetention() {
                     ))}
                   </div>
                 </div>
-                {draft.basis === 'unplayed' && <small className="retention-note">Counts plays in the MediaEX player and embeds. Media is also never moved before it is this many days old.</small>}
+                {draft.basis === 'unplayed' && <small className="retention-note">Counts plays in the FileTub player and embeds. Media is also never moved before it is this many days old.</small>}
               </div>
 
               <div className={`retention-preview ${preview && preview.count > 0 ? 'has-matches' : ''}`} aria-live="polite">

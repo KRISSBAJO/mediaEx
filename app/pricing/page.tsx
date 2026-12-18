@@ -7,8 +7,8 @@ import Closing from '@/components/Closing'
 import Footer from '@/components/Footer'
 
 export const metadata: Metadata = {
-  title: 'Pricing — MediaEX',
-  description: 'Start free with 100 GB. Every MediaEX plan includes the player, the API and global delivery.',
+  title: 'Pricing — FileTub',
+  description: 'Start free with 100 GB. Every FileTub plan includes the player, the API and global delivery.',
 }
 
 const d = (ms: number) => ({ ['--d' as string]: `${ms}ms` })
@@ -137,7 +137,7 @@ export default function PricingPage() {
               <h2>
                 Not sure which one? <span className="grad-text">Drag to find out.</span>
               </h2>
-              <p>Set how much you keep in MediaEX and the plan, the price and what you get follow along.</p>
+              <p>Set how much you keep in FileTub and the plan, the price and what you get follow along.</p>
             </div>
           </header>
           <div data-reveal>

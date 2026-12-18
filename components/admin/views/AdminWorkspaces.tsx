@@ -40,7 +40,7 @@ export default function AdminWorkspaces() {
 
   return (
     <>
-      <PageHead title="Workspaces" sub={data ? `${data.total.toLocaleString('en-US')} ${status === 'all' ? 'workspaces' : 'matching'}` : 'Every workspace on MediaEX.'} />
+      <PageHead title="Workspaces" sub={data ? `${data.total.toLocaleString('en-US')} ${status === 'all' ? 'workspaces' : 'matching'}` : 'Every workspace on FileTub.'} />
       <div className="filters">
         <form
           onSubmit={(e) => {

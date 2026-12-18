@@ -43,7 +43,7 @@ async function call<T>(url: string, init?: RequestInit & { json?: unknown }): Pr
     }
     return body as T
   } catch {
-    toast('Couldn’t reach MediaEX. Check your connection and try again.')
+    toast('Couldn’t reach FileTub. Check your connection and try again.')
     return null
   }
 }
@@ -62,7 +62,7 @@ function SecretBanner({ secret, onClose }: { secret: Revealed; onClose: () => vo
         <code className="key-reveal">{secret.value}</code>
         <small>
           {secret.kind === 'key'
-            ? 'MediaEX stores only a hash of it. If it’s lost, revoke it and create a new one.'
+            ? 'FileTub stores only a hash of it. If it’s lost, revoke it and create a new one.'
             : 'Use it to check the MediaEX-Signature header on every delivery. Keep it on your server.'}
         </small>
       </div>
@@ -163,7 +163,7 @@ function EndpointDialog({
     <Dialog
       wide
       title={endpoint ? 'Edit endpoint' : 'Add webhook endpoint'}
-      sub={endpoint ? <span className="mono">{endpoint.url}</span> : 'MediaEX sends a signed POST to this URL when the events you pick happen.'}
+      sub={endpoint ? <span className="mono">{endpoint.url}</span> : 'FileTub sends a signed POST to this URL when the events you pick happen.'}
       onClose={onClose}
       onSubmit={async () => {
         if (!events.length || busy) return
@@ -438,7 +438,7 @@ export function verifyMediaEX(rawBody, header, secret) {
   const about: Record<Sample, { label: string; note: string }> = {
     list: { label: 'Shell · curl', note: 'Lists the newest assets, then searches them the way the library does.' },
     upload: { label: 'Shell · curl', note: 'An upload is three calls: start it, send the file, then mark it complete.' },
-    verify: { label: 'Node.js', note: 'Checks that a webhook really came from MediaEX and is not a replay.' },
+    verify: { label: 'Node.js', note: 'Checks that a webhook really came from FileTub and is not a replay.' },
   }
   return (
     <Card title="Code samples" meta="Copy, paste, run" className="dev-quick">
@@ -744,7 +744,7 @@ export default function Developers() {
             <CopyField label="Request header" value="Authorization: Bearer $MEDIAEX_KEY" copied="Header copied" />
             <ul className="dev-notes">
               <li>A key acts for the whole workspace. Give each service its own, so one can be revoked without breaking the rest.</li>
-              <li>The full key is shown once, when it is created. MediaEX keeps only a hash of it.</li>
+              <li>The full key is shown once, when it is created. FileTub keeps only a hash of it.</li>
               <li>Each key is rate limited. A 429 answer says when to retry.</li>
             </ul>
             <button
@@ -872,7 +872,7 @@ export default function Developers() {
                   <div className="empty">
                     <Icon name="clock" size={22} />
                     <b>Nothing sent yet</b>
-                    <p>Every webhook MediaEX sends appears here with its payload and your server’s answer.</p>
+                    <p>Every webhook FileTub sends appears here with its payload and your server’s answer.</p>
                   </div>
                 )
               )}
@@ -882,7 +882,7 @@ export default function Developers() {
           <Aside title="How webhooks work">
             <ol className="dev-steps">
               <li>
-                <b>MediaEX sends a signed POST</b>
+                <b>FileTub sends a signed POST</b>
                 <span>to every endpoint that subscribes to the event.</span>
               </li>
               <li>

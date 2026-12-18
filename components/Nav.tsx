@@ -132,7 +132,7 @@ export default function Nav() {
   return (
     <header ref={headerRef} className={cls}>
       <div className="nav-inner">
-        <a href={home ? '#top' : '/'} className="brand" aria-label="MediaEX home" onClick={() => setOpen(false)}>
+        <a href={home ? '#top' : '/'} className="brand" aria-label="FileTub home" onClick={() => setOpen(false)}>
           <Logo size={22} />
         </a>
 

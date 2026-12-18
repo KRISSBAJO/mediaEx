@@ -74,7 +74,7 @@ export default function SettingsBackups() {
         }
       >
         <p className="access-note">
-          MediaEX keeps a second copy of every original file you upload in a separate storage location, so a lost or damaged file can be put back.
+          FileTub keeps a second copy of every original file you upload in a separate storage location, so a lost or damaged file can be put back.
           Only originals are copied: every streaming version, thumbnail and caption can be rebuilt from them. Copies of deleted media are removed when the media is deleted for good.
         </p>
 

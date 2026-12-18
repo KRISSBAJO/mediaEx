@@ -52,7 +52,7 @@ export default function SignInForm({ next, social }: { next: string; social: Soc
 
   return (
     <div className="auth-card">
-      <AuthHeader title="Welcome back" sub="Sign in to your MediaEX workspace." />
+      <AuthHeader title="Welcome back" sub="Sign in to your FileTub workspace." />
       {social.enterprise && <button type="button" className="btn btn-quiet" disabled={loading} onClick={async()=>{
         const {error}=await authClient.signIn.social({provider:'enterprise',callbackURL:next})
         if(error)setFormError(authMessage(error))
@@ -87,7 +87,7 @@ export default function SignInForm({ next, social }: { next: string; social: Soc
         {done ? <FormNote tone="ok">Signed in. Opening your workspace…</FormNote> : <SubmitButton loading={loading}>Sign in</SubmitButton>}
       </form>
       <p className="auth-switch">
-        New to MediaEX? <Link href={next === '/dashboard' ? '/sign-up' : `/sign-up?next=${encodeURIComponent(next)}`}>Create an account</Link>
+        New to FileTub? <Link href={next === '/dashboard' ? '/sign-up' : `/sign-up?next=${encodeURIComponent(next)}`}>Create an account</Link>
       </p>
     </div>
   )

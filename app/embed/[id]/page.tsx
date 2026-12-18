@@ -18,7 +18,7 @@ const tokenOf = (v: string | string[] | undefined) => (typeof v === 'string' ? v
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params
   const media = await load(id, tokenOf((await searchParams).token))
-  return { title: media ? `${media.title} — MediaEX` : 'Not found — MediaEX', robots: { index: false, follow: false } }
+  return { title: media ? `${media.title} — FileTub` : 'Not found — FileTub', robots: { index: false, follow: false } }
 }
 
 export default async function Embed({ params, searchParams }: Props) {

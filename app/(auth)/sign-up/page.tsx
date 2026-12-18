@@ -4,7 +4,7 @@ import SignUpForm from '@/components/auth/SignUpForm'
 import { safeNext } from '@/lib/next-url'
 import { getEnabledSocial, getSession } from '@/lib/session'
 
-export const metadata: Metadata = { title: 'Create your account — MediaEX' }
+export const metadata: Metadata = { title: 'Create your account — FileTub' }
 
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next)

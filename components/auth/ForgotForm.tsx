@@ -26,7 +26,7 @@ export default function ForgotForm() {
       }
       setSentTo(email.trim())
     } catch {
-      setFormError('Could not reach MediaEX. Check your connection and try again.')
+      setFormError('Could not reach FileTub. Check your connection and try again.')
     } finally {
       setLoading(false)
     }
@@ -56,7 +56,7 @@ export default function ForgotForm() {
         </>
       ) : (
         <>
-          <AuthHeader title="Reset your password" sub="Enter the email you use for MediaEX and we'll send you a reset link." />
+          <AuthHeader title="Reset your password" sub="Enter the email you use for FileTub and we'll send you a reset link." />
           <form onSubmit={submit} noValidate className="auth-fields">
             <Field
               label="Email"

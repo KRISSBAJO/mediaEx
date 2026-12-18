@@ -198,7 +198,7 @@ export default function AdminUser({ id }: { id: string }) {
           title={`Sign in as ${u.name}?`}
           body={
             <p>
-              You’ll see MediaEX exactly as {u.email} does, and anything you do is done as them, for up to an hour. A banner shows the whole time, with a way back. This is
+              You’ll see FileTub exactly as {u.email} does, and anything you do is done as them, for up to an hour. A banner shows the whole time, with a way back. This is
               recorded in the audit log.
             </p>
           }

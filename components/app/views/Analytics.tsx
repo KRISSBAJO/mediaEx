@@ -68,7 +68,7 @@ export default function Analytics() {
 
   return (
     <>
-      <PageHead title="Analytics" sub="Who watched, for how long, and how smoothly. Counted from MediaEX share links and embeds." />
+      <PageHead title="Analytics" sub="Who watched, for how long, and how smoothly. Counted from FileTub share links and embeds." />
 
       <div className="filters">
         <Segmented label="Date range" value={range} options={RANGES} onChange={setRange} />

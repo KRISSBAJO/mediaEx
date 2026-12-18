@@ -3,7 +3,7 @@ import Link from 'next/link'
 import LegalPage, { Contact, type LegalSection } from '@/components/LegalPage'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — MediaEX',
+  title: 'Terms of Service — FileTub',
   description: 'The agreement between you and MediaEX for using the service.',
 }
 
@@ -15,7 +15,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         These terms are the agreement between you and MediaEX for using the MediaEX website, dashboard, API and media service. By creating an account or using the service
-        you accept them. If you use MediaEX for an organisation, you accept them on its behalf and confirm you’re allowed to.
+        you accept them. If you use FileTub for an organisation, you accept them on its behalf and confirm you’re allowed to.
       </p>
     ),
   },
@@ -39,7 +39,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          You keep ownership of everything you upload. You give MediaEX permission to store, copy, process and deliver it only as needed to run the service for you: encoding
+          You keep ownership of everything you upload. You give FileTub permission to store, copy, process and deliver it only as needed to run the service for you: encoding
           it into streaming formats, making thumbnails, captions and image variants, and streaming it to the people you share it with.
         </p>
         <p>
@@ -54,7 +54,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Acceptable use',
     body: (
       <>
-        <p>Don’t use MediaEX to:</p>
+        <p>Don’t use FileTub to:</p>
         <ul>
           <li>Upload or share anything illegal, including content that sexually exploits children, which we report to the authorities.</li>
           <li>Infringe anyone’s copyright, trademarks, privacy or other rights.</li>
@@ -62,7 +62,7 @@ const SECTIONS: LegalSection[] = [
           <li>Probe, overload or break the service or its security, get around plan limits or API rate limits, or access data that isn’t yours.</li>
           <li>Resell the service without our written agreement.</li>
         </ul>
-        <p>We may remove content or suspend accounts that break these rules, and we act on valid legal notices about content hosted on MediaEX.</p>
+        <p>We may remove content or suspend accounts that break these rules, and we act on valid legal notices about content hosted on FileTub.</p>
       </>
     ),
   },
@@ -94,7 +94,7 @@ const SECTIONS: LegalSection[] = [
     title: 'The API and webhooks',
     body: (
       <p>
-        You may use the API to build your own products on MediaEX within your plan and the published rate limits. Keep keys on your servers, not in apps or web pages that
+        You may use the API to build your own products on FileTub within your plan and the published rate limits. Keep keys on your servers, not in apps or web pages that
         others can read. We may change or retire parts of the API, and will give reasonable notice of changes that break existing integrations.
       </p>
     ),
@@ -115,7 +115,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Availability and changes',
     body: (
       <p>
-        We work to keep MediaEX running and your media safe, but we don’t promise the service will be uninterrupted or error-free, and we don’t offer an uptime guarantee.
+        We work to keep FileTub running and your media safe, but we don’t promise the service will be uninterrupted or error-free, and we don’t offer an uptime guarantee.
         Keep your own copies of anything important. We may change or improve features; if we stop offering the service, we’ll give notice and time to download your
         originals.
       </p>
@@ -126,7 +126,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Ending the agreement',
     body: (
       <p>
-        You can stop using MediaEX and delete your workspaces at any time. We may suspend or close an account that seriously or repeatedly breaks these terms, or where the
+        You can stop using FileTub and delete your workspaces at any time. We may suspend or close an account that seriously or repeatedly breaks these terms, or where the
         law requires it, and will tell you why unless we’re not allowed to. When an account is closed, its media is deleted.
       </p>
     ),
@@ -136,7 +136,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Disclaimers and liability',
     body: (
       <p>
-        The service is provided “as is”. To the extent the law allows, MediaEX isn’t liable for indirect or consequential losses, such as lost profits or data, and our total
+        The service is provided “as is”. To the extent the law allows, FileTub isn’t liable for indirect or consequential losses, such as lost profits or data, and our total
         liability for any claim is limited to what you paid us in the 12 months before it. Nothing in these terms limits liability that can’t be limited by law.
       </p>
     ),
@@ -147,7 +147,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         We may update these terms. We’ll change the date at the top, and tell account holders by email or in the dashboard before significant changes take effect. Using
-        MediaEX after that means you accept the updated terms.
+        FileTub after that means you accept the updated terms.
       </p>
     ),
   },
@@ -169,7 +169,7 @@ export default function TermsPage() {
       updated="November 19, 2026"
       intro={
         <p>
-          The agreement for using MediaEX. In short: your content stays yours, use the service fairly, paid plans renew until you cancel, and cancelling keeps your plan to the
+          The agreement for using FileTub. In short: your content stays yours, use the service fairly, paid plans renew until you cancel, and cancelling keeps your plan to the
           end of the period you paid for.
         </p>
       }

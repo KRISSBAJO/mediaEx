@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * The Platform section: one file's journey through MediaEX, one stage at a time.
+ * The Platform section: one file's journey through FileTub, one stage at a time.
  * Auto-advances while in view (pauses on hover/focus, never with reduced motion); every step is also a tab.
  * Everything shown here is something the product really does (see backend/media/*).
  */
@@ -95,7 +95,7 @@ export default function Pipeline() {
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        <div ref={rail} className="pipe-steps" role="tablist" aria-label="The MediaEX pipeline">
+        <div ref={rail} className="pipe-steps" role="tablist" aria-label="The FileTub pipeline">
           {STEPS.map((s, n) => (
             <button
               key={s.key}

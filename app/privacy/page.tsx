@@ -3,8 +3,8 @@ import Link from 'next/link'
 import LegalPage, { Contact, type LegalSection } from '@/components/LegalPage'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — MediaEX',
-  description: 'What MediaEX collects, why, who helps us run the service, and the choices you have.',
+  title: 'Privacy Policy — FileTub',
+  description: 'What FileTub collects, why, who helps us run the service, and the choices you have.',
 }
 
 // Written against what the product does today: backend/media/analytics.mts, captions.mts, moderation.mts, billing.mts,
@@ -15,8 +15,8 @@ const SECTIONS: LegalSection[] = [
     title: 'Who we are',
     body: (
       <p>
-        MediaEX runs the website and the media service at this address: uploading, encoding, storing and streaming video, audio and images, and the dashboard and API around
-        them. This policy covers people who use MediaEX (“you”) and people who watch media that MediaEX customers share (“viewers”).
+        FileTub runs the website and the media service at this address: uploading, encoding, storing and streaming video, audio and images, and the dashboard and API around
+        them. This policy covers people who use FileTub (“you”) and people who watch media that FileTub customers share (“viewers”).
       </p>
     ),
   },
@@ -37,7 +37,7 @@ const SECTIONS: LegalSection[] = [
         </p>
         <h3>Viewing analytics</h3>
         <p>
-          When someone watches through a MediaEX share link or embedded player, the player reports how the viewing went: time watched, the furthest point reached, how long
+          When someone watches through a FileTub share link or embedded player, the player reports how the viewing went: time watched, the furthest point reached, how long
           the video took to start, stalls, the amount of data loaded, the device type (from the browser’s user agent), the site the player was embedded on, the viewer’s local
           hour, and an approximate country, taken from our network provider when it supplies one or otherwise from the viewer’s time zone. To count unique viewers, the
           player keeps a random identifier in the viewer’s browser. We don’t record viewers’ names, email addresses or IP addresses in analytics.
@@ -59,7 +59,7 @@ const SECTIONS: LegalSection[] = [
     title: 'How we use it',
     body: (
       <ul>
-        <li>To run MediaEX: store and process your files, stream them, and show your dashboard.</li>
+        <li>To run FileTub: store and process your files, stream them, and show your dashboard.</li>
         <li>To sign you in, keep your account secure, and send the emails the service needs (verification, password resets, invitations).</li>
         <li>To show you and your workspace how your media is watched.</li>
         <li>To bill paid plans and apply plan limits.</li>
@@ -158,7 +158,7 @@ const SECTIONS: LegalSection[] = [
   {
     id: 'children',
     title: 'Children',
-    body: <p>MediaEX isn’t meant for children under 16, and we don’t knowingly collect their personal information.</p>,
+    body: <p>FileTub isn’t meant for children under 16, and we don’t knowingly collect their personal information.</p>,
   },
   {
     id: 'changes',
@@ -166,7 +166,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         We’ll update this page when the service changes in ways that matter for your privacy, and change the date at the top. If a change is significant, we’ll tell account
-        holders by email or in the dashboard. The <Link href="/terms">Terms</Link> explain the rest of how MediaEX works.
+        holders by email or in the dashboard. The <Link href="/terms">Terms</Link> explain the rest of how FileTub works.
       </p>
     ),
   },
@@ -188,7 +188,7 @@ export default function PrivacyPage() {
       updated="November 19, 2026"
       intro={
         <p>
-          What MediaEX collects, why, who helps us run the service, and the choices you have. In short: we use your information to run MediaEX, we don’t sell it, and the
+          What FileTub collects, why, who helps us run the service, and the choices you have. In short: we use your information to run FileTub, we don’t sell it, and the
           services that see your media are only the ones listed here.
         </p>
       }

@@ -47,6 +47,6 @@ function Endpoint({op}:{op:Operation}) {
     {message && <small role="status">{message}</small>}<pre>{command}</pre><h4>Example response</h4><pre>{JSON.stringify(op.response,null,2)}</pre></div></details>
 }
 export default function ApiReference(){
-  return <section className={css.reference}><h2>Workflow API</h2><p>Set <code>MEDIAEX_URL</code> to your MediaEX base URL and <code>MEDIAEX_API_KEY</code> to your workspace key in your server environment. Set the flow or asset ID where required and replace example JSON values with your own.</p>
+  return <section className={css.reference}><h2>Workflow API</h2><p>Set <code>MEDIAEX_URL</code> to your FileTub base URL and <code>MEDIAEX_API_KEY</code> to your workspace key in your server environment. Set the flow or asset ID where required and replace example JSON values with your own.</p>
     {([['Build a flow',builder],['Manage upload review',review]] as const).map(([title,operations])=><section key={title}><h3>{title}</h3>{operations.map(op=><Endpoint key={op.title} op={op}/>)}</section>)}</section>
 }

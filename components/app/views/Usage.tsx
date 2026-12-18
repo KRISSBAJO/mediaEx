@@ -59,7 +59,7 @@ function Report({ data }: { data: OperationsReport }) {
       <StatTile label="Origin bytes over 30 days" value={bytes(data.originBytes ?? 0)} />
       <StatTile label="Storage redirects over 30 days" value={(data.bucketRedirects ?? 0).toLocaleString()} />
       </div>
-      <p>Processed minutes cover completed encodes. Player delivery measures bytes reported by MediaEX players over the last 30 UTC dates.</p>
+      <p>Processed minutes cover completed encodes. Player delivery measures bytes reported by FileTub players over the last 30 UTC dates.</p>
     </details>
     <Card title="Recent errors" meta={`${data.errors.toLocaleString()} in the last 30 days`} flush>
       {data.details === null ? <p className="quiet-note">Workspace owners and admins can review individual errors.</p>
@@ -111,7 +111,7 @@ function WorkspaceBuckets({workspaceId}:{workspaceId:string}) {
     } catch(e){setError(e instanceof Error?e.message:'Could not create bucket.')}
     finally {setBusy(false)}
   }
-  return <Card title="MediaEX buckets" action={<button type="button" className="btn btn-ghost btn-sm" aria-expanded={creating} onClick={()=>setCreating(!creating)}>{creating ? 'Cancel' : '+ Create bucket'}</button>}>
+  return <Card title="FileTub buckets" action={<button type="button" className="btn btn-ghost btn-sm" aria-expanded={creating} onClick={()=>setCreating(!creating)}>{creating ? 'Cancel' : '+ Create bucket'}</button>}>
 
     {buckets?.length ? <ul className={styles.buckets}>{buckets.map(b=><li key={b.name}><span className={styles.bucketName}><span aria-hidden="true" className={styles.bucketIcon}>▤</span><span><strong>{b.name}</strong><small>Private bucket</small></span></span>{' '}<BucketConnection bucket={b.name} workspaceId={workspaceId}/></li>)}</ul> :
       <p className="quiet-note">{buckets?'No buckets yet.':error?'':'Loading buckets…'}</p>}

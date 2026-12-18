@@ -32,10 +32,10 @@ export default function StudioPreview() {
     <section className={styles.hero} aria-labelledby="studio-title">
       <div className={styles.copy}>
         <h1 id="studio-title">Upload once.<br /><em>Ready to share.</em></h1>
-        <p>Bring your footage into MediaEX, review it with your team, and share a player that works across screens.</p>
+        <p>Bring your footage into FileTub, review it with your team, and share a player that works across screens.</p>
         <a className="btn btn-primary btn-lg" href="/sign-up">Start free <span aria-hidden="true">↗</span></a>
       </div>
-      <div id="tour" className={styles.tour} aria-label="MediaEX product tour">
+      <div id="tour" className={styles.tour} aria-label="FileTub product tour">
         <div className={styles.screen}>
           {stage === -1 ? <img className={styles.video} src="/tour/media-signal.webp" alt="" fetchPriority="high" /> : <video key={stage === chapters.length ? "sample" : "tour"} className={styles.video} aria-label="Flower field sample film" poster="/tour/media-signal.webp"
             preload="auto" playsInline muted autoPlay={stage < chapters.length} loop={stage < chapters.length} controls
@@ -58,7 +58,7 @@ export default function StudioPreview() {
           </>}
         </div>
         <div className={styles.strip}>
-          {stage === -1 ? <><b>MediaEX product tour</b></> : stage === 3 ?
+          {stage === -1 ? <><b>FileTub product tour</b></> : stage === 3 ?
             <><b>Play the sample film</b><button onClick={() => { setFailed(false); setStage(0) }}>Replay tour ↺</button></> :
             chapters.map((name,i) => <button key={name} aria-pressed={stage === i} onClick={() => setStage(i)}>{name}</button>)}
         </div>

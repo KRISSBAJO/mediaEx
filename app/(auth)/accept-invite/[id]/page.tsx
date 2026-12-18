@@ -4,7 +4,7 @@ import AcceptInvite from '@/components/auth/AcceptInvite'
 import { backendFetch } from '@/lib/backend'
 import { getSession } from '@/lib/session'
 
-export const metadata: Metadata = { title: 'Join a workspace — MediaEX' }
+export const metadata: Metadata = { title: 'Join a workspace — FileTub' }
 
 type Row = { id: string; email: string; role: string; status: string; expiresAt: string; org: string; inviter: string }
 
@@ -14,7 +14,7 @@ export default async function AcceptInvitePage({ params }: { params: Promise<{ i
     backendFetch(`/api/mediaex/invitations/${encodeURIComponent(id)}`),
     getSession(),
   ])
-  if (!response.ok && response.status !== 404) throw new Error(`MediaEX API could not load the invitation (HTTP ${response.status}).`)
+  if (!response.ok && response.status !== 404) throw new Error(`FileTub API could not load the invitation (HTTP ${response.status}).`)
   const inv: Row | null = response.ok ? await response.json() : null
   const here = `/accept-invite/${id}`
 

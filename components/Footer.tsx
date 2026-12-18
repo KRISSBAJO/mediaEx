@@ -44,7 +44,7 @@ export default function Footer() {
       {/* one row: who we are and the way in on the left, the three link columns beside it */}
       <div className="footer-main">
         <div className="footer-intro">
-          <a href="/" className="brand" aria-label="MediaEX home">
+          <a href="/" className="brand" aria-label="FileTub home">
             <Logo size={26} />
           </a>
           <p>The media cloud for creators and studios. Start with 100 GB free, no card needed.</p>
@@ -77,7 +77,7 @@ export default function Footer() {
 
       <div className="footer-mark" aria-hidden="true">
         <span>
-          media<em>EX</em>
+          File<em>Tub</em>
         </span>
         <i />
       </div>

@@ -32,7 +32,7 @@ export default function Home() {
               <span className="grad-text">ready to publish.</span>
             </h1>
             <div className="hero-aside">
-              <p>Upload video, audio and images to MediaEX. Review files with your team, then share a link or embed a player.</p>
+              <p>Upload video, audio and images to FileTub. Review files with your team, then share a link or embed a player.</p>
               <div className="hero-actions">
                 <a href="/sign-up" className="btn btn-primary btn-lg">Start free</a>
                 <a href="#tour" className="link-arrow" data-play-tour>Watch the 20-second tour</a>

@@ -38,7 +38,7 @@ export default function AdminUsers() {
 
   return (
     <>
-      <PageHead title="Users" sub={data ? `${data.total.toLocaleString('en-US')} ${status === 'all' ? 'accounts' : 'matching'}` : 'Everyone with a MediaEX account.'} />
+      <PageHead title="Users" sub={data ? `${data.total.toLocaleString('en-US')} ${status === 'all' ? 'accounts' : 'matching'}` : 'Everyone with a FileTub account.'} />
       <div className="filters">
         <form
           onSubmit={(e) => {

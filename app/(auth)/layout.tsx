@@ -6,12 +6,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="auth">
       <div className="auth-main">
-        <Link href="/" className="brand auth-brand" aria-label="MediaEX home">
+        <Link href="/" className="brand auth-brand" aria-label="FileTub home">
           <Logo size={22} />
         </Link>
         <main className="auth-form-wrap">{children}</main>
         <footer className="auth-foot">
-          <span>© {new Date().getFullYear()} MediaEX</span>
+          <span>© {new Date().getFullYear()} FileTub</span>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
         </footer>

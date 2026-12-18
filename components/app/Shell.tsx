@@ -173,7 +173,7 @@ function Sidebar({ onNavigate, onNewWorkspace }: { onNavigate?: () => void; onNe
                 <Icon name="settings" size={15} /> Account settings
               </Link>
               <Link href="/" role="menuitem" onClick={() => setMe(false)}>
-                <Icon name="external" size={15} /> MediaEX home
+                <Icon name="external" size={15} /> FileTub home
               </Link>
               {user.isAdmin && (
                 <Link href="/admin" role="menuitem" onClick={() => setMe(false)}>
@@ -457,7 +457,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 <Icon name="alert" size={26} />
                 <h1>This workspace is suspended</h1>
                 <p>
-                  {suspended.reason ? `${suspended.reason}. ` : ''}Its media isn’t playing for anyone outside the workspace, and nothing new can be uploaded or encoded. Contact MediaEX
+                  {suspended.reason ? `${suspended.reason}. ` : ''}Its media isn’t playing for anyone outside the workspace, and nothing new can be uploaded or encoded. Contact FileTub
                   support to sort it out. You can switch to another workspace from the menu.
                 </p>
               </div>

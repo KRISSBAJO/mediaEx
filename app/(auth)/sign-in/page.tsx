@@ -4,7 +4,7 @@ import SignInForm from '@/components/auth/SignInForm'
 import { safeNext } from '@/lib/next-url'
 import { getEnabledSocial, getSession } from '@/lib/session'
 
-export const metadata: Metadata = { title: 'Sign in — MediaEX' }
+export const metadata: Metadata = { title: 'Sign in — FileTub' }
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next)

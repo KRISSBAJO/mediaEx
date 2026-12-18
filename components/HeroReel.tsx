@@ -8,7 +8,7 @@ import Timecode from './Timecode'
  * The hero viewfinder, and what it does when you press play: the glass play button spins away and a 20-second tour
  * runs in its place, one chapter per step of the pipeline (upload, encode, captions, deliver, watch), then the
  * button comes back. Anything with data-play-tour on the page (the "Watch the film" link) starts it too.
- * Every chapter shows something MediaEX really does; the numbers are a worked example.
+ * Every chapter shows something FileTub really does; the numbers are a worked example.
  */
 const CHAPTERS = [
   { key: 'upload', name: 'Upload', meta: 'Resumable · 16 MiB parts' },
@@ -322,7 +322,7 @@ export default function HeroReel() {
         <button
           type="button"
           className="reel-play"
-          aria-label={played ? 'Replay the 20-second tour of MediaEX' : 'Play a 20-second tour of MediaEX'}
+          aria-label={played ? 'Replay the 20-second tour of FileTub' : 'Play a 20-second tour of FileTub'}
           onClick={start}
           onPointerEnter={() => (control.current.hover = true)}
           onPointerLeave={() => (control.current.hover = false)}
@@ -340,7 +340,7 @@ export default function HeroReel() {
 
       {/* playing: one chapter at a time */}
       {playing && (
-        <div className="reel-stage" role="region" aria-label="MediaEX tour" aria-live="polite">
+        <div className="reel-stage" role="region" aria-label="FileTub tour" aria-live="polite">
           {now && (
             <div key={`${now.key}-${run}`} className="reel-chapter">
               <p className="reel-kicker">

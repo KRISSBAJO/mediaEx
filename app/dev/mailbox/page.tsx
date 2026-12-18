@@ -3,12 +3,12 @@ import path from 'node:path'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-export const metadata: Metadata = { title: 'Dev mailbox — MediaEX', robots: { index: false } }
+export const metadata: Metadata = { title: 'Dev mailbox — FileTub', robots: { index: false } }
 export const dynamic = 'force-dynamic'
 
 type Mail = { to: string; subject: string; text: string; link?: string; at: string }
 
-/** Development only: shows the emails MediaEX would have sent (verification, password reset, invitations). */
+/** Development only: shows the emails FileTub would have sent (verification, password reset, invitations). */
 export default async function DevMailbox() {
   if (process.env.NODE_ENV === 'production') notFound()
   const raw = await readFile(path.join(process.cwd(), '.mailbox', 'mail.jsonl'), 'utf8').catch(() => '')
@@ -25,7 +25,7 @@ export default async function DevMailbox() {
         <p className="mono-label">Development only · not available in production</p>
         <h1>Dev mailbox</h1>
         <p>
-          Without <code>RESEND_API_KEY</code>, MediaEX writes outgoing emails here instead of sending them. Newest first. Reload to see new mail.
+          Without <code>RESEND_API_KEY</code>, FileTub writes outgoing emails here instead of sending them. Newest first. Reload to see new mail.
         </p>
       </header>
       {mails.length === 0 ? (

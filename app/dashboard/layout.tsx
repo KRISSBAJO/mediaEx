@@ -4,7 +4,7 @@ import { getWorkspaceAssets, requireAccount } from '@/lib/session'
 import './dashboard.css'
 
 export const metadata: Metadata = {
-  title: { template: '%s · MediaEX', default: 'Dashboard · MediaEX' },
+  title: { template: '%s · FileTub', default: 'Dashboard · FileTub' },
   robots: { index: false, follow: false },
 }
 

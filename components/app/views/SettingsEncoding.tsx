@@ -75,7 +75,7 @@ export default function SettingsEncoding() {
         }
       >
         <p className="access-note">
-          Every video gets an H.264 ladder, which plays everywhere. Add newer codecs and the MediaEX player picks the smallest one each viewer’s device can play, so they use less
+          Every video gets an H.264 ladder, which plays everywhere. Add newer codecs and the FileTub player picks the smallest one each viewer’s device can play, so they use less
           data for the same picture. Encoding takes longer, and the extra ladders count towards storage. Applies to new uploads; re-run the pipeline on older videos to add them.
         </p>
         <div className="codec-list">

@@ -8,9 +8,9 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'italic', variable: '--font-instrument' })
 
 export const metadata: Metadata = {
-  title: 'MediaEX — Upload once. Stream everywhere.',
+  title: 'FileTub — Upload once. Stream everywhere.',
   description:
-    'MediaEX is the media cloud for creators and teams: store, transcode, edit and deliver video, audio and images to any screen in milliseconds.',
+    'FileTub is the media cloud for creators and teams: store, transcode, edit and deliver video, audio and images to any screen in milliseconds.',
 }
 
 export const viewport: Viewport = {

@@ -16,7 +16,7 @@ export default function AdminAdmins() {
 
   return (
     <>
-      <PageHead title="Admins" sub="People who can see and act on every account, workspace and asset on MediaEX." />
+      <PageHead title="Admins" sub="People who can see and act on every account, workspace and asset on FileTub." />
       <div className="grid-2">
         <Card title="Site admins" meta={`${data.admins.length}`} flush>
           <ul className="rows">
@@ -61,7 +61,7 @@ export default function AdminAdmins() {
                 Make admin
               </button>
             </form>
-            <p className="access-note aspace">They need a MediaEX account first. Admins added here can be removed here; the ones in SITE_ADMIN_EMAILS can only be removed by changing that setting.</p>
+            <p className="access-note aspace">They need a FileTub account first. Admins added here can be removed here; the ones in SITE_ADMIN_EMAILS can only be removed by changing that setting.</p>
           </Card>
           {data.pending.length > 0 && (
             <Card title="Waiting for email verification" meta="In SITE_ADMIN_EMAILS">
