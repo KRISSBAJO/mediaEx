@@ -1,0 +1,30 @@
+:root[data-theme="light"], :root[data-theme="light"] .app {
+  color-scheme: light;
+  --bg: #faf9f7; --bg-rgb: 250 249 247; --bg-2: #fff; --panel: #fff;
+  --raise: #f2f1ee; --raise-2: #eae8e4; --surface: #fff; --surface-2: #f2f1ee;
+  --text: #211f1d; --muted: #54514e; --muted-2: #615d59; --dim: #6b655f;
+  --line: #dedbd7; --line-2: #c8c3bd; --sheen: none; --edge: none;
+  --good: #167747; --warn: #875900; --bad: #ad3238; --green: #167747;
+}
+:root[data-theme="light"] :is(.side,.topbar,.plan.is-featured,.nav-sheet) { background: var(--bg-2); color: var(--text); }
+:root[data-theme="light"] body:has(.app) { background: var(--bg); }
+:root[data-theme="light"] .side-nav a { color: var(--muted); }
+:root[data-theme="light"] .side-nav a.is-active { color: #73330e; }
+:root[data-theme="light"] :is(.side-nav a:hover,.side-pill) { background: #ffeadc; }
+:root[data-theme="light"] :is(.ws-switch,.search-btn,.icon-btn,.side-usage) { color: var(--text); background: var(--bg-2); }
+:root[data-theme="dark"] .filetub-access {
+  color-scheme: dark; background: #101010; --text: #f4f1ed; --muted: #c3bdb7; --dim: #aaa49d; --line: #353331; --line-2: #595450;
+}
+:root[data-theme="dark"] .access-masthead .wm-media { color: var(--text); }
+:root[data-theme="dark"] .access-form :is(input,.auth-social-btn,.btn-ghost) { background: #1b1b1b; color: var(--text); }
+:root[data-theme="dark"] .access-form input:focus { border-color: #ffae82; box-shadow: 0 0 0 3px #473026; }
+:root[data-theme="dark"] .access-form :is(.field-error,.form-note.error) { color: #ffa1a4; }
+.theme-choice { position: relative; display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--text); border: 1px solid var(--line-2); }
+.theme-choice select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.theme-choice:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.access-masthead .theme-choice { position: absolute; top: 20px; right: max(18px,3vw); }
+:root[data-theme="light"] .workspace-side .side-nav a[aria-current="page"] {background:#ffeadc;color:#79320d}
+:root[data-theme="light"] .workspace-side .side-nav a > svg:first-child {color:currentColor}
+:root[data-theme="light"] .workspace-side .side-label {color:var(--dim)}
+:root[data-theme="light"] .nav::before {background:rgb(250 249 247 / .95)}
+:root[data-theme="light"] .nav-links a.is-active {color:var(--text)}

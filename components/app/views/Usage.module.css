@@ -23,3 +23,5 @@
 .details p {color:#b5b3b1;margin-top:14px;font-size:.85rem}
 .metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
 @media(max-width:700px){.page{gap:16px}.buckets li{flex-direction:column}.metrics{grid-template-columns:1fr}.buckets form,.buckets :global(.stack){width:100%;max-width:none}}
+:global([data-theme="light"]) .page :is(input,textarea,.details) {background:var(--panel);color:var(--text);border-color:var(--line-2)}
+:global([data-theme="light"]) .page :is(.bucketName small,.details p,:global(.quiet-note)) {color:var(--muted)}

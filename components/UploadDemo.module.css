@@ -49,3 +49,7 @@
 @media (max-width: 760px) {
   .section { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
+:global([data-theme="light"]) .intro p {color:var(--muted)}
+:global([data-theme="light"]) .panel {background:#fff;border-color:var(--line)}
+:global([data-theme="light"]) .picker {background:#faf6f2;color:var(--text)}
+:global([data-theme="light"]) .actions p,:global([data-theme="light"]) .picker small {color:var(--muted)}

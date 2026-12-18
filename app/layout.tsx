@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import './globals.css'
+import './theme.css'
+
+const initTheme = `(()=>{let t;try{t=localStorage.getItem('filetub-theme')}catch{}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()`
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
@@ -19,7 +22,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable}`}>
+    <html suppressHydrationWarning lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head>
       <body>{children}</body>
     </html>
   )

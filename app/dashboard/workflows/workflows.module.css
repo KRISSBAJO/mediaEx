@@ -74,3 +74,8 @@
 .stepCard h3{font-size:16px}.stepCard .block{padding:12px 0 0;background:transparent}
 .stepOutcome{margin-top:14px;padding-top:10px;border-top:1px solid #404040;font-size:14px;overflow-wrap:anywhere}.stepOutcome strong{margin-right:8px;text-transform:capitalize}
 @media(max-width:600px){.endpoint summary{grid-template-columns:3.4em 1fr;padding:12px}.endpoint summary span{grid-column:2}.endpoint>div{padding:12px}}
+:global([data-theme="light"]) .workbench {color:var(--text)}
+:global([data-theme="light"]) .workbench :is(.api,.panel,.stepCard,.block,.tile,.reference>section,.canvas,input,select,textarea,button:not(.action)) {background:var(--panel);color:var(--text);border-color:var(--line-2)}
+:global([data-theme="light"]) .workbench :is(p,small,.link,.tile span,.trace span,.nav button,.endpoint summary span) {color:var(--muted)}
+:global([data-theme="light"]) .workbench :is(.endpoint .path,.endpoint summary code,.kicker) {color:#934411}
+:global([data-theme="light"]) .workbench .endpoint pre {color:#f5f3f0}

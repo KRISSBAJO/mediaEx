@@ -41,3 +41,8 @@
 @media(prefers-reduced-motion:reduce){.progress{animation:none}}
 
 .hero {position:relative;isolation:isolate}.hero::before {content:'';position:absolute;z-index:-1;inset:9% -3% 7%;pointer-events:none;background:radial-gradient(ellipse at 65% 48%,rgb(163 88 43 / .12),transparent 67%)}
+:global([data-theme="light"]) .shell {color:var(--text)}
+:global([data-theme="light"]) .copy em {color:#984623}
+:global([data-theme="light"]) .copy p,:global([data-theme="light"]) .switcher button {color:var(--muted)}
+:global([data-theme="light"]) .switcher button[aria-pressed=true] {background:#302d29;color:white}
+:global([data-theme="light"]) .tour,:global([data-theme="light"]) .window {color:#f5f1e9}

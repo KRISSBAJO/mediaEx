@@ -1,5 +1,6 @@
 'use client'
 
+import ThemeSelect from '@/components/ThemeSelect'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -147,6 +148,7 @@ export default function Nav() {
         </nav>
 
         <div className="nav-cta">
+            <ThemeSelect />
           {session ? (
             <Link href="/dashboard" className="btn btn-primary btn-sm">
               Dashboard

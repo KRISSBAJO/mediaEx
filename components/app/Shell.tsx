@@ -1,5 +1,6 @@
 'use client'
 
+import ThemeSelect from '@/components/ThemeSelect'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -430,6 +431,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="top-actions">
+            <ThemeSelect />
             <button type="button" className="search-btn" onClick={() => setCmd(true)}>
               <Icon name="search" size={16} />
               <span>Search</span>
