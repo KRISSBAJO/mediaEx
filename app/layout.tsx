@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import './globals.css'
 import './theme.css'
 
-const initTheme = `(()=>{let t;try{t=localStorage.getItem('filetub-theme')}catch{}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()`
+const initTheme = `(()=>{const media=matchMedia('(prefers-color-scheme: dark)');function sync(){let t;try{t=localStorage.getItem('filetub-theme')}catch{}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:media.matches?'dark':'light'}sync();media.addEventListener('change',sync);window.addEventListener('storage',sync)})()`
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })

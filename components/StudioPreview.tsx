@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import DaylightSignal from './DaylightSignal'
+import { useLightTheme } from './ThemeSelect'
 import HeroScene from './HeroScene'
 import WaveTerrain from './WaveTerrain'
 import styles from './StudioPreview.module.css'
@@ -11,6 +13,7 @@ const chapters = ['Upload', 'Captions', 'Playback'] as const
 const durations = [6000, 7000, 7000]
 
 export default function StudioPreview() {
+  const light = useLightTheme()
   const [stage, setStage] = useState(-1)
   const [running, setRunning] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -44,8 +47,8 @@ export default function StudioPreview() {
             <source src="/tour/flower.webm" type="video/webm" />
             <source src={clip} type="video/mp4" onError={() => { setFailed(true); setRunning(false) }} />
           </video>}
-          {stage === -1 && <button className={styles.play} onClick={() => { setFailed(false); setStage(0) }}>
-            <span className={styles.prism}><HeroScene mode="panel" /></span>
+          {stage === -1 && <button className={styles.play} aria-label="Watch the FileTub product tour" onClick={() => { setFailed(false); setStage(0) }}>
+            {light ? <span className={styles.daylight}><DaylightSignal /></span> : <span className={styles.prism}><HeroScene mode="panel" /></span>}
             <span className={styles.playLabel}>▶ &nbsp; Watch the tour · 20 sec</span>
           </button>}
           {stage >= 0 && stage < 3 && <>
