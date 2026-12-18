@@ -1,0 +1,35 @@
+.filetub-access {
+  --text: #191817;
+  --muted: #57534f;
+  --dim: #68625c;
+  --line: #e6e3df;
+  --line-2: #bbb6b0;
+  color-scheme: light;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(28px, 5vh, 54px) 22px 24px;
+  background: #fff;
+  color: var(--text);
+}
+.access-masthead { text-align: center; }
+.access-masthead .wm-media { color: #191817; }
+.access-form { width: min(100%, 440px); margin: clamp(40px, 8vh, 84px) auto 48px; }
+.access-form .auth-card { max-width: none; animation: none; }
+.access-form .auth-head h1 { font-size: clamp(27px, 4vw, 34px); line-height: 1.17; font-weight: 600; }
+.access-form .auth-head { margin-bottom: 30px; }
+.access-form .field label { color: var(--text); }
+.access-form .field input { height: 48px; color: var(--text); background: #fff; border-radius: 8px; font-size: 16px; }
+.access-form .field input:hover { border-color: #827a73; }
+.access-form .field input:focus { background: #fff; border-color: #75421f; box-shadow: 0 0 0 3px #f4e5d8; }
+.access-form .field.has-error input { border-color: #b42318; }
+.access-form .field-error, .access-form .form-note.error { color: #a32117; }
+.access-form .auth-submit { color: #21150e; background: #ff965f; border: 1px solid #f58c55; border-radius: 9px; box-shadow: none; }
+.access-form .auth-submit:hover:not(:disabled) { background: #ff8647; }
+.access-form .auth-card .btn-ghost, .access-form .auth-social-btn { color: var(--text); border: 1px solid var(--line-2); background: #fff; }
+.access-form .pw-bars i { background: var(--line); }
+.access-form .pw-bars i.on { background: #9a4d26; }
+.access-form .auth-switch a, .access-form .field-link { text-decoration: underline; text-underline-offset: 3px; }
+.access-footer { display: flex; gap: 18px; margin-top: auto; color: var(--dim); font-size: 13px; }
+.filetub-access a:focus-visible, .filetub-access button:focus-visible { outline: 2px solid #974415; outline-offset: 3px; }
