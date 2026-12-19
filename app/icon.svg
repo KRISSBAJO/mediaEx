@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- the wordmark's play-tag: EX knocked out of an orange tag with a play-arrow edge -->
-  <path d="M7 3h15.5L30 16l-7.5 13H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z" fill="#ff5b1f"/>
-  <text x="14.2" y="21.2" text-anchor="middle" font-family="Geist, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" letter-spacing="-0.6" fill="#0a0a0a">FT</text>
+  <!-- the FileTub tile (components/Logo.tsx): a tub with a file standing in it -->
+  <rect x="1" y="1" width="30" height="30" rx="8.5" fill="#ff5b1f"/>
+  <rect x="11" y="6.4" width="10" height="11" rx="2.2" fill="#fff" opacity=".62"/>
+  <rect x="6" y="14" width="20" height="3.4" rx="1.7" fill="#fff"/>
+  <path d="M8.2 18.7h15.6v1.8a5 5 0 0 1-5 5h-5.6a5 5 0 0 1-5-5Z" fill="#fff"/>
 </svg>

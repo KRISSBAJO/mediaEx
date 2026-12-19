@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import AdminShell from '@/components/admin/AdminShell'
 import { requireSiteAdmin } from '@/lib/session'
 import '../dashboard/dashboard.css'
+import '../dashboard/light.css'
 
 export const metadata: Metadata = {
   title: { template: '%s · Site admin · FileTub', default: 'Site admin · FileTub' },

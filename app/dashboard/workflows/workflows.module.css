@@ -79,3 +79,7 @@
 :global([data-theme="light"]) .workbench :is(p,small,.link,.tile span,.trace span,.nav button,.endpoint summary span) {color:var(--muted)}
 :global([data-theme="light"]) .workbench :is(.endpoint .path,.endpoint summary code,.kicker) {color:#934411}
 :global([data-theme="light"]) .workbench .endpoint pre {color:#f5f3f0}
+:global([data-theme="light"]) .builder {background:var(--panel);border-color:var(--line);color:var(--text)}
+:global([data-theme="light"]) .icon {color:#b0480f;background:#ffe7d8}
+:global([data-theme="light"]) .builder button[aria-pressed=true] {border-color:#d9702f;color:#8f3a0e}
+:global([data-theme="light"]) .tile svg {color:#c2531a}

@@ -3,7 +3,7 @@
 import ThemeSelect from '@/components/ThemeSelect'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Logo from '@/components/Logo'
 import { authClient, authMessage } from '@/lib/auth-client'
 import type { AssetPage, MediaAsset, WorkspaceAssetSummary } from '@/lib/media/types'
@@ -49,6 +49,10 @@ function isActive(path: string, href: string) {
   return href === '/dashboard' ? path === '/dashboard' : path === href || path.startsWith(`${href}/`)
 }
 
+/* The desktop sidebar can fold down to a rail of icons. The choice lives on <html data-side> (set before first paint
+   by the script in app/layout.tsx, so a folded sidebar never flashes open) and in localStorage under SIDE_STORE. */
+const SIDE_STORE = 'filetub-sidebar'
+
 function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -66,7 +70,7 @@ function useOutside(open: boolean, close: () => void) {
 }
 
 /* ------------------------------------------------ sidebar */
-function Sidebar({ onNavigate, onNewWorkspace }: { onNavigate?: () => void; onNewWorkspace: () => void }) {
+function Sidebar({ collapsed, toggleKeys, onToggle, onNavigate, onNewWorkspace }: { collapsed: boolean; toggleKeys: string; onToggle: () => void; onNavigate?: () => void; onNewWorkspace: () => void }) {
   const path = usePathname()
   const router = useRouter()
   const { user, workspace, workspaces } = useAccount()
@@ -101,12 +105,18 @@ function Sidebar({ onNavigate, onNewWorkspace }: { onNavigate?: () => void; onNe
 
   return (
     <div className="side-inner">
-      <Link href="/" className="brand side-brand" onClick={onNavigate}>
-        <Logo size={20} />
-      </Link>
+      <div className="side-top">
+        <Link href="/" className="brand side-brand" onClick={onNavigate}>
+          <Logo size={20} />
+        </Link>
+        <button type="button" className="side-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={onToggle}>
+          <Icon name="sidebar" size={17} />
+          <span className="side-tip" aria-hidden="true">{collapsed ? 'Expand' : 'Collapse'} <kbd>{toggleKeys}</kbd></span>
+        </button>
+      </div>
 
       <div className="menu-wrap" ref={wsRef}>
-        <button type="button" className="ws" aria-haspopup="menu" aria-expanded={ws} onClick={() => setWs((o) => !o)}>
+        <button type="button" className="ws" aria-label={collapsed ? `${workspace.name}, switch workspace` : undefined} aria-haspopup="menu" aria-expanded={ws} onClick={() => setWs((o) => !o)}>
           <span className="ws-mark" style={{ '--h': wsHue(workspace.id) } as React.CSSProperties}>{workspace.initial}</span>
           <span className="ws-text">
             <b>{workspace.name}</b>
@@ -160,7 +170,7 @@ function Sidebar({ onNavigate, onNewWorkspace }: { onNavigate?: () => void; onNe
         </div>
 
         <div className="menu-wrap" ref={meRef}>
-          <button type="button" className="me" aria-haspopup="menu" aria-expanded={me} onClick={() => setMe((o) => !o)}>
+          <button type="button" className="me" aria-label={collapsed ? `${user.name}, account menu` : undefined} aria-haspopup="menu" aria-expanded={me} onClick={() => setMe((o) => !o)}>
             <Avatar initials={user.initials} size={30} />
             <span className="ws-text">
               <b>{user.name}</b>
@@ -373,17 +383,34 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const [mac, setMac] = useState(false)
   const [newWs, setNewWs] = useState(false)
 
+  const [collapsed, setCollapsed] = useState(false)
+  const flipSide = useCallback(() => {
+    const root = document.documentElement
+    const next = root.dataset.side !== 'collapsed'
+    root.dataset.side = next ? 'collapsed' : 'open'
+    try { localStorage.setItem(SIDE_STORE, next ? 'collapsed' : 'open') } catch { /* private mode: the choice lasts for this visit */ }
+    setCollapsed(next)
+  }, [])
+
   useEffect(() => {
     setMac(/Mac|iPhone|iPad/.test(navigator.platform))
+    setCollapsed(document.documentElement.dataset.side === 'collapsed')
     const on = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setCmd((o) => !o)
       }
+      // Ctrl / ⌘ B folds the sidebar, unless the keys belong to a text field (bold) or the phone drawer is in use
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        const el = e.target as HTMLElement | null
+        if (el?.closest('input, textarea, select, [contenteditable="true"]') || !matchMedia('(min-width: 961px)').matches) return
+        e.preventDefault()
+        flipSide()
+      }
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
-  }, [])
+  }, [flipSide])
 
   useEffect(() => setDrawer(false), [path])
   useEffect(() => {
@@ -405,9 +432,9 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   return (
     <>
     {imp && <ImpersonationBar name={account.user.name} email={account.user.email} by={imp.by} expiresAt={imp.expiresAt} />}
-    <div className={`app ${drawer ? 'drawer-open' : ''}`}>
+    <div className={`app workspace-app ${drawer ? 'drawer-open' : ''}`}>
       <aside className="side workspace-side" aria-label="Sidebar">
-        <Sidebar onNavigate={() => setDrawer(false)} onNewWorkspace={() => setNewWs(true)} />
+        <Sidebar collapsed={collapsed} toggleKeys={mac ? '⌘ B' : 'Ctrl B'} onToggle={flipSide} onNavigate={() => setDrawer(false)} onNewWorkspace={() => setNewWs(true)} />
       </aside>
       <div className="side-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />
 

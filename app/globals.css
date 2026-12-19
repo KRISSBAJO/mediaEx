@@ -136,9 +136,11 @@ main,
 .btn-block {
   width: 100%;
 }
+/* white label, like the logo tile; the orange runs a little deeper than --accent so the white stays readable */
 .btn-primary {
-  color: #0a0a0a;
-  background: var(--btn-grad);
+  color: #fff;
+  background: linear-gradient(180deg, #f2500f, #d9430b);
+  text-shadow: 0 1px 0 rgb(110 36 0 / 0.3);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 8px 24px -14px rgb(var(--acc-rgb) / 0.6);
 }
 .btn-primary:hover {
@@ -223,41 +225,50 @@ main,
   color: inherit;
 }
 
-/* the wordmark (components/Logo.tsx): "media" + an orange play-tag with EX knocked out. Sized by font-size. */
+/* the logo (components/Logo.tsx): an orange tile with a tub and a file, then the name. Sized by font-size. */
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.1em;
+  gap: 0.42em;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.035em;
   color: var(--text);
   white-space: nowrap;
 }
-.wm-media {
-  /* optical: the lowercase sits on the tag's baseline */
-  transform: translateY(-0.02em);
+.wm-mark {
+  flex: none;
+  width: 1.32em;
+  height: 1.32em;
+  overflow: visible;
 }
-.wm-ex {
-  display: inline-grid;
-  place-items: center;
-  height: 0.92em;
-  padding: 0 0.5em 0 0.26em;
-  border-radius: 0.2em;
-  background: var(--accent);
-  color: #0a0a0a;
-  font-size: 0.8em;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  /* the right edge is a play arrow */
-  clip-path: polygon(0 0, calc(100% - 0.34em) 0, 100% 50%, calc(100% - 0.34em) 100%, 0 100%);
-  transition: transform 0.35s var(--ease);
+.wm-tile {
+  fill: var(--accent);
 }
-a:hover > .wordmark .wm-ex,
-a:focus-visible > .wordmark .wm-ex {
-  transform: translateX(0.08em);
+.wm-tub {
+  fill: #fff;
+}
+/* the file standing in the tub: it settles a little deeper when the logo link is hovered */
+.wm-sheet {
+  fill: #fff;
+  opacity: 0.62;
+  transition: transform 0.35s var(--ease), opacity 0.35s var(--ease);
+}
+.wm-name b {
+  font-weight: 700;
+  color: inherit;
+}
+a:hover > .wordmark .wm-sheet,
+a:focus-visible > .wordmark .wm-sheet {
+  transform: translateY(1.6px);
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-sheet {
+    transition: none;
+  }
 }
 .nav-links {
   position: relative;
@@ -2211,8 +2222,9 @@ section[id] {
   padding: 0 24px 24px;
   overflow: hidden;
 }
+/* 1232 = the 1280 page width less its two 24px gutters, so the footer lines up with every section above it */
 .footer > * {
-  max-width: 1280px;
+  max-width: 1232px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -4963,5 +4975,16 @@ section[id] {
   }
   .legal-intro p {
     font-size: 17px;
+  }
+}
+
+/* engine on a phone: the copy wraps down into the field, so the field steps back */
+@media (max-width: 760px) {
+  .terrain-canvas {
+    opacity: 0.4;
+  }
+  .engine-inner {
+    min-height: 0;
+    padding: 72px 20px 48px;
   }
 }
