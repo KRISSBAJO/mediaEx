@@ -4,6 +4,9 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { currentPalette } from './palettes'
 
+/** The same field on the light theme: low points pale, peaks near black. */
+const LIGHT = { a: '#b5aea5', b: '#6f6860', c: '#26231f' }
+
 /** A field of glowing points that ripples like an audio spectrum. Renders only while on screen. */
 export default function WaveTerrain() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -54,6 +57,7 @@ export default function WaveTerrain() {
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(100, 100) },
       uPixel: { value: renderer.getPixelRatio() },
+      uInk: { value: 0 },
     }
     const mat = new THREE.ShaderMaterial({
       uniforms,
@@ -92,6 +96,7 @@ export default function WaveTerrain() {
         uniform vec3 uC1;
         uniform vec3 uC2;
         uniform vec3 uC3;
+        uniform float uInk;
         varying float vH;
         varying float vScan;
         varying float vFade;
@@ -101,12 +106,29 @@ export default function WaveTerrain() {
           float t = smoothstep(-0.7, 0.9, vH);
           vec3 col = mix(uC1, uC2, t);
           col = mix(col, uC3, smoothstep(0.6, 1.1, vH));
-          col += mix(uC2, vec3(1.0), 0.5) * vScan * 0.7;
-          gl_FragColor = vec4(col, a * vFade * (0.35 + 0.65 * t + vScan * 0.6));
+          // the scan line glows on dark; in ink it warms toward the accent instead of washing out
+          col = mix(col + mix(uC2, vec3(1.0), 0.5) * vScan * 0.7, mix(col, vec3(0.85, 0.26, 0.04), vScan * 0.8), uInk);
+          float alpha = a * vFade * (0.35 + 0.65 * t + vScan * 0.6);
+          gl_FragColor = vec4(col, min(1.0, alpha * mix(1.0, 1.5, uInk)));
         }
       `,
     })
     scene.add(new THREE.Points(geo, mat))
+
+    // Light adds up to white, so on the light theme the same field is drawn in ink instead: dark points, normal blending.
+    const paint = () => {
+      const light = document.documentElement.dataset.theme === 'light'
+      const p = light ? LIGHT : pal
+      uniforms.uC1.value.set(p.a)
+      uniforms.uC2.value.set(p.b)
+      uniforms.uC3.value.set(p.c)
+      uniforms.uInk.value = light ? 1 : 0
+      mat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending
+      mat.needsUpdate = true
+    }
+    paint()
+    const themeWatch = new MutationObserver(paint)
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
     const resize = () => {
       const w = host.clientWidth
@@ -161,6 +183,7 @@ export default function WaveTerrain() {
       cancelAnimationFrame(raf)
       io.disconnect()
       ro.disconnect()
+      themeWatch.disconnect()
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)
       geo.dispose()

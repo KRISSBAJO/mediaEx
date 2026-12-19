@@ -1,0 +1,213 @@
+/*
+ * Light theme for the dashboard and site admin.
+ *
+ * dashboard.css is written dark-first and paints some surfaces with fixed dark colours and white see-through
+ * overlays that the colour tokens in app/theme.css cannot reach. Every rule here repaints one of those surfaces
+ * for light mode, and only for light mode: each selector starts with :root[data-theme="light"], so dark mode is
+ * untouched. The media player, its controls and the embed stay dark in both themes on purpose.
+ *
+ * --ink is the text colour as an RGB triple, for hover washes, hairlines and soft shadows.
+ */
+:root[data-theme="light"] .app {
+  --ink: 33 31 29;
+  background: var(--bg);
+}
+
+/* ------------------------------------------------ sidebar */
+:root[data-theme="light"] :is(.workspace-side, .is-admin .side) {
+  background: var(--bg-2);
+  border-right-color: var(--line);
+}
+:root[data-theme="light"] .workspace-side .side-foot {
+  border-top-color: var(--line);
+}
+:root[data-theme="light"] .ws {
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgb(var(--ink) / 0.06);
+  color: var(--text);
+}
+:root[data-theme="light"] :is(.ws:hover, .ws[aria-expanded='true']) {
+  border-color: var(--line-2);
+  background: var(--raise);
+}
+:root[data-theme="light"] :is(.me:hover, .me[aria-expanded='true']) {
+  background: var(--raise);
+}
+:root[data-theme="light"] .side-nav .side-label {
+  color: var(--dim);
+}
+/* hover is a neutral wash; the orange tint is kept for the current page alone */
+:root[data-theme="light"] .side .side-nav a:hover {
+  background: var(--raise);
+  color: var(--text);
+}
+:root[data-theme="light"] .side .side-nav a:hover > svg:first-child {
+  color: var(--text);
+}
+:root[data-theme="light"] .side .side-nav a:is(.is-active, [aria-current='page']),
+:root[data-theme="light"] .side .side-nav a:is(.is-active, [aria-current='page']):hover {
+  background: #ffeadc;
+  color: #79320d;
+}
+:root[data-theme="light"] .side .side-nav a:is(.is-active, [aria-current='page']) > svg:first-child {
+  color: #c2531a;
+}
+:root[data-theme="light"] .side-pill {
+  border-color: #f6d2bb;
+  background: #ffeadc;
+  box-shadow: none;
+}
+:root[data-theme="light"] .side-count {
+  background: rgb(var(--ink) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.07);
+  color: var(--muted);
+}
+:root[data-theme="light"] .side-nav a.is-active .side-count {
+  background: rgb(255 91 31 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(255 91 31 / 0.32);
+  color: #8f3a0e;
+}
+:root[data-theme="light"] .workspace-side .side-ext {
+  color: var(--dim);
+}
+:root[data-theme="light"] .usage {
+  border-color: var(--line);
+  background: var(--bg);
+  box-shadow: none;
+}
+:root[data-theme="light"] .usage-plan {
+  background: rgb(var(--ink) / 0.07);
+}
+:root[data-theme="light"] :is(.meter, .barlist-track, .stages i) {
+  background: rgb(var(--ink) / 0.1);
+}
+:root[data-theme="light"] .stages .is-now i {
+  background: linear-gradient(90deg, var(--text) 0 40%, rgb(var(--ink) / 0.16) 40%);
+}
+:root[data-theme="light"] .avatar {
+  background: #e9e5df;
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.08);
+  color: var(--text);
+}
+
+/* ------------------------------------------------ menus, dialogs, toasts and other floating surfaces */
+:root[data-theme="light"] :is(.menu, .fpanel, .tip, .lib-bar.is-selecting) {
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: 0 18px 44px -18px rgb(var(--ink) / 0.32), 0 2px 6px -1px rgb(var(--ink) / 0.07);
+}
+:root[data-theme="light"] :is(.cmdk, .dialog) {
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: 0 40px 100px -30px rgb(var(--ink) / 0.4), 0 4px 14px -4px rgb(var(--ink) / 0.1);
+}
+:root[data-theme="light"] .toast {
+  border-color: var(--line-2);
+  background: var(--panel);
+  box-shadow: 0 20px 44px -20px rgb(var(--ink) / 0.4);
+}
+:root[data-theme="light"] :is(.dialog-scrim, .cmdk-scrim, .side-scrim) {
+  background: rgb(var(--ink) / 0.32);
+}
+:root[data-theme="light"] .imp-bar button {
+  background: var(--text);
+  color: var(--bg-2);
+}
+
+/* ------------------------------------------------ controls */
+:root[data-theme="light"] .app .btn-ghost {
+  background: var(--panel);
+}
+:root[data-theme="light"] .app .btn-ghost:hover {
+  background: var(--raise);
+}
+:root[data-theme="light"] .search-btn:hover {
+  border-color: var(--dim);
+}
+:root[data-theme="light"] :is(.input, .select, .textarea):focus,
+:root[data-theme="light"] .taginput-box:focus-within {
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px rgb(var(--ink) / 0.09);
+}
+:root[data-theme="light"] .tagchip button:hover {
+  background: rgb(var(--ink) / 0.09);
+}
+:root[data-theme="light"] :is(.tags .tag:hover, .fchip.is-set, .retention-quick .btn.is-on, .admin-back:hover) {
+  border-color: var(--dim);
+}
+:root[data-theme="light"] :is(.codec-opt:has(input:checked), .retention-check:has(input:checked), .admin-back:hover) {
+  background: rgb(var(--ink) / 0.035);
+}
+:root[data-theme="light"] .retention-check:has(input:checked) {
+  border-color: var(--dim);
+}
+:root[data-theme="light"] .picker button.is-on {
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.2);
+}
+:root[data-theme="light"] :is(.chart svg:focus-visible, .chart .hit:focus-visible) {
+  outline-color: rgb(var(--ink) / 0.45);
+}
+
+/* ------------------------------------------------ panels, tables and lists */
+:root[data-theme="light"] :is(.panel-foot, .table th, .review-actions) {
+  background: rgb(var(--ink) / 0.025);
+}
+:root[data-theme="light"] :is(.table tbody tr:hover, .lib-table tr.is-previewed) {
+  background: rgb(var(--ink) / 0.03);
+}
+:root[data-theme="light"] .barlist-row span {
+  color: var(--text);
+}
+:root[data-theme="light"] .asset-card:focus-visible {
+  box-shadow: 0 0 0 2px rgb(var(--ink) / 0.55);
+}
+:root[data-theme="light"] .asset-card.is-previewed {
+  border-color: var(--dim);
+}
+
+/* ------------------------------------------------ media placeholders (the picture or player still sits on top) */
+:root[data-theme="light"] :is(.thumb, .overview-asset .thumb, .amedia img, .amedia > i) {
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.06);
+}
+:root[data-theme="light"] :is(.thumb-audio, .thumb.is-empty) {
+  background: linear-gradient(180deg, var(--raise), var(--raise-2));
+}
+:root[data-theme="light"] .thumb-mosaic i:nth-child(1) {
+  background-color: var(--raise-2);
+}
+:root[data-theme="light"] .thumb-mosaic i:nth-child(2) {
+  background-color: var(--raise);
+}
+:root[data-theme="light"] .tx-stage {
+  background: repeating-conic-gradient(#ecebe8 0 25%, #f7f6f4 0 50%) 0 0 / 16px 16px;
+}
+:root[data-theme="light"] .dropzone {
+  border-color: var(--line-2);
+  background: var(--panel);
+}
+:root[data-theme="light"] :is(.dropzone:hover, .dropzone:focus-within) {
+  border-color: var(--dim);
+}
+
+/* ------------------------------------------------ collapsible sidebar */
+:root[data-theme="light"] .side-toggle:hover {
+  background: var(--raise);
+}
+:root[data-theme="light"][data-side='collapsed'] .workspace-side .side-nav a .side-count {
+  background: var(--accent);
+  box-shadow: none;
+  color: #0a0a0a;
+}
+
+/* ------------------------------------------------ code */
+:root[data-theme="light"] .snippet {
+  color: #38342f;
+}
+:root[data-theme="light"] .snippet .s {
+  color: #8f3d10;
+}
+:root[data-theme="light"] .admin-tag {
+  color: #a6420d;
+}

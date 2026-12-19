@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import DaylightSignal from './DaylightSignal'
 import { useLightTheme } from './ThemeSelect'
 import HeroScene from './HeroScene'
-import WaveTerrain from './WaveTerrain'
 import styles from './StudioPreview.module.css'
 
 const clip = '/tour/flower.mp4'
-const views = ['Library', 'Review', 'Delivery'] as const
 const chapters = ['Upload', 'Captions', 'Playback'] as const
 const durations = [6000, 7000, 7000]
 
@@ -17,7 +15,8 @@ export default function StudioPreview() {
   const [stage, setStage] = useState(-1)
   const [running, setRunning] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [view, setView] = useState<typeof views[number]>('Library')
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const remaining = useRef(0)
   useEffect(() => {
     remaining.current = durations[stage] ?? 0
@@ -31,7 +30,7 @@ export default function StudioPreview() {
       remaining.current = Math.max(0, remaining.current - (performance.now() - started))
     }
   }, [stage, running])
-  return <><div className={styles.shell}>
+  return <div className={styles.shell}>
     <section className={styles.hero} aria-labelledby="studio-title">
       <div className={styles.copy}>
         <h1 id="studio-title">Upload once.<br /><em>Ready to share.</em></h1>
@@ -48,8 +47,14 @@ export default function StudioPreview() {
             <source src={clip} type="video/mp4" onError={() => { setFailed(true); setRunning(false) }} />
           </video>}
           {stage === -1 && <button className={styles.play} aria-label="Watch the FileTub product tour" onClick={() => { setFailed(false); setStage(0) }}>
-            {light ? <span className={styles.daylight}><DaylightSignal /></span> : <span className={styles.prism}><HeroScene mode="panel" /></span>}
-            <span className={styles.playLabel}>▶ &nbsp; Watch the tour · 20 sec</span>
+            {/* Both backdrops are in the server's HTML and the stylesheet shows the one for the theme, which is set before
+                first paint, so a light-mode reload never flashes the dark card. Only the matching canvas is mounted. */}
+            <span className={styles.daylight}>{mounted && light && <DaylightSignal />}</span>
+            <span className={styles.prism}>{mounted && !light && <HeroScene mode="panel" />}</span>
+            <span className={styles.cta}>
+              <span className={styles.ctaIcon}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.7v12.6a.9.9 0 0 0 1.36.77l10.3-6.3a.9.9 0 0 0 0-1.54L9.96 4.93a.9.9 0 0 0-1.36.77Z" /></svg></span>
+              <span className={styles.ctaText}><b>Watch the tour</b><small>20 seconds</small></span>
+            </span>
           </button>}
           {stage >= 0 && stage < 3 && <>
             <button className={styles.close} aria-label="Close tour" onClick={() => { setRunning(false); setStage(-1) }}>×</button>
@@ -60,55 +65,12 @@ export default function StudioPreview() {
             </div>}
           </>}
         </div>
-        <div className={styles.strip}>
-          {stage === -1 ? <><b>FileTub product tour</b></> : stage === 3 ?
+        {stage >= 0 && <div className={styles.strip}>
+          {stage === 3 ?
             <><b>Play the sample film</b><button onClick={() => { setFailed(false); setStage(0) }}>Replay tour ↺</button></> :
             chapters.map((name,i) => <button key={name} aria-pressed={stage === i} onClick={() => setStage(i)}>{name}</button>)}
-        </div>
+        </div>}
       </div>
     </section>
-    </div>
-    <section className="engine" id="engine" aria-labelledby="engine-title">
-      <WaveTerrain />
-      <div className="engine-inner">
-        <header className="shead">
-          <div className="shead-rule"><span>Engine</span><span className="hide-sm">Move your cursor across the field</span></div>
-          <div className="shead-body">
-            <h2 id="engine-title">A realtime pipeline, <span className="grad-text">tuned to the millisecond.</span></h2>
-            <p>Parallel encoding ladders, uploads that survive a dropped connection, and a player that reports every stall.</p>
-          </div>
-        </header>
-        <div className="stats">
-          {[
-            ['Codecs per video: H.264, HEVC and AV1', '3', ''],
-            ['Per upload, resumable in parts', '50', 'GB'],
-            ['Top streaming resolution, on Studio', '8', 'K'],
-            ['Signed webhook events', '7', ''],
-          ].map(([label, value, unit]) => <div className="stat" key={label}>
-            <p>{label}</p><div className="stat-num">{value}<em>{unit}</em></div>
-          </div>)}
-        </div>
-      </div>
-    </section>
-    <div className={styles.shell}>
-    <section className={styles.workspace} id="features" aria-labelledby="workspace-title">
-      <div className={styles.workspaceHead}><h2 id="workspace-title">Inside the workspace</h2>
-        <div className={styles.switcher} aria-label="Workspace view">{views.map(name =>
-          <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>{name}</button>)}</div>
-      </div>
-      <div className={styles.window}>
-        <div className={styles.toolbar}><b>Media library</b><span>/</span> Live sessions <span>/</span> Stage left</div>
-        <div className={styles.detail}>
-          <div className={styles.preview}><img className={styles.video} src="/tour/live-session.webp" alt="A guitarist lit by amber stage lights against teal concert haze" width="1600" height="682" loading="lazy" /></div>
-          <div className={styles.inspector}>
-            <small>{view === 'Library' ? 'Asset details' : view === 'Review' ? 'Photo review' : 'Image delivery'}</small>
-            <h3>{view === 'Library' ? 'Stage left.webp' : view === 'Review' ? 'Stage lighting' : 'Stage left'}</h3>
-            {view === 'Library' ? <dl><dt>Collection</dt><dd>Live sessions</dd><dt>Version</dt><dd>Original</dd><dt>Format</dt><dd>WebP image</dd></dl> :
-             view === 'Review' ? <><p>Keep the wide crop so the guitar and the stage lighting stay in frame.</p></> :
-             <><p>Open the full-size image to inspect the delivered file.</p><a href="/tour/live-session.webp" target="_blank" rel="noreferrer">Open image ↗</a></>}
-          </div>
-        </div>
-      </div>
-    </section>
-  </div></>
+  </div>
 }

@@ -1,42 +1,11 @@
-'use client'
-
-import { useEffect, useState } from 'react'
 import Logo from './Logo'
 
 // only places that exist: sections, pages and the dashboard
 const COLUMNS = [
-  { h: 'Product', l: [['Platform', '/#features'], ['Take the tour', '/#tour'], ['Pricing', '/pricing']] },
-  { h: 'Developers', l: [['API overview', '/#developers'], ['API keys and webhooks', '/dashboard/developers']] },
+  { h: 'Product', l: [['How it works', '/#features'], ['Platform', '/#platform'], ['Take the tour', '/#tour'], ['Pricing', '/pricing']] },
+  { h: 'Developers', l: [['API overview', '/#developers'], ['Try a live upload', '/#live-upload'], ['API keys and webhooks', '/dashboard/developers']] },
   { h: 'Account', l: [['Start free', '/sign-up'], ['Sign in', '/sign-in'], ['Dashboard', '/dashboard']] },
 ]
-
-const CITIES = [
-  { c: 'Lagos', tz: 'Africa/Lagos' },
-  { c: 'Paris', tz: 'Europe/Paris' },
-  { c: 'New York', tz: 'America/New_York' },
-]
-
-
-function Clocks() {
-  const [now, setNow] = useState<Date | null>(null)
-  useEffect(() => {
-    setNow(new Date())
-    const id = setInterval(() => setNow(new Date()), 15000)
-    return () => clearInterval(id)
-  }, [])
-  return (
-    <ul className="footer-clocks" aria-label="Local time">
-      {CITIES.map(({ c, tz }) => (
-        <li key={c}>
-          <span>{c}</span>
-          <time suppressHydrationWarning>
-            {now ? now.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }) : '--:--'}
-          </time>
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 export default function Footer() {
   return (
@@ -88,7 +57,6 @@ export default function Footer() {
           <a href="/terms">Terms</a>
           <a href="/privacy">Privacy</a>
         </span>
-        <Clocks />
         <div className="footer-social">
           <a href="#top" className="footer-up" aria-label="Back to top">
             <svg viewBox="0 0 16 16" aria-hidden="true">

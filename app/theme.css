@@ -10,12 +10,11 @@
 :root[data-theme="light"] body:has(.app) { background: var(--bg); }
 :root[data-theme="light"] .side-nav a { color: var(--muted); }
 :root[data-theme="light"] .side-nav a.is-active { color: #73330e; }
-:root[data-theme="light"] :is(.side-nav a:hover,.side-pill) { background: #ffeadc; }
-:root[data-theme="light"] :is(.ws-switch,.search-btn,.icon-btn,.side-usage) { color: var(--text); background: var(--bg-2); }
+:root[data-theme="light"] :is(.search-btn,.icon-btn) { color: var(--text); background: var(--bg-2); }
 :root[data-theme="dark"] .filetub-access {
   color-scheme: dark; background: #101010; --text: #f4f1ed; --muted: #c3bdb7; --dim: #aaa49d; --line: #353331; --line-2: #595450;
 }
-:root[data-theme="dark"] .access-masthead .wm-media { color: var(--text); }
+:root[data-theme="dark"] .access-masthead .wordmark { color: var(--text); }
 :root[data-theme="dark"] .access-form :is(input,.auth-social-btn,.btn-ghost) { background: #1b1b1b; color: var(--text); }
 :root[data-theme="dark"] .access-form input:focus { border-color: #ffae82; box-shadow: 0 0 0 3px #473026; }
 :root[data-theme="dark"] .access-form :is(.field-error,.form-note.error) { color: #ffa1a4; }
@@ -29,3 +28,43 @@
 :root[data-theme="light"] .workspace-side .side-label {color:var(--dim)}
 :root[data-theme="light"] .nav::before {background:rgb(250 249 247 / .95)}
 :root[data-theme="light"] .nav-links a.is-active {color:var(--text)}
+
+/* Public pages in light mode: surfaces that globals.css paints with fixed dark colours. */
+/* the pricing dial becomes a white card; its bars step from pale to ink as the plans go up */
+:root[data-theme="light"] .pd {
+  background: radial-gradient(55% 70% at calc(var(--t, 0.3) * 100%) 100%, rgb(255 91 31 / 0.08), transparent 70%), #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 44px 90px -60px rgb(70 45 20 / 0.5), 0 2px 10px -4px rgb(70 45 20 / 0.12);
+}
+/* orange small print needs a deeper orange to read on a light page */
+:root[data-theme="light"] :is(.pd-plan em, .plan-top .plan-tag, .legal-kicker, .legal-text h2 b, .legal-toc b, .nav-links a.is-active b) { color: #b8430c; }
+/* body copy that globals.css sets in pale grey */
+:root[data-theme="light"] :is(.plan li, .legal-text p, .legal-text li, .devmail pre) { color: #3f3b37; }
+:root[data-theme="light"] .field label { color: var(--text); }
+:root[data-theme="light"] .legal-toc a { color: var(--muted); }
+:root[data-theme="light"] .legal-toc a:hover { color: var(--text); }
+:root[data-theme="light"] .pd-bill button[aria-pressed='true'] { color: #fff; }
+:root[data-theme="light"] .pd-bars i { background: rgb(33 31 29 / 0.07); }
+:root[data-theme="light"] .pd-bars i.z0 { background: #c4beb6; }
+:root[data-theme="light"] .pd-bars i.z1 { background: #7d776f; }
+:root[data-theme="light"] .pd-bars i.z2 { background: #2b2825; }
+/* the footer: readable links, and the giant wordmark set tone on tone so its light sweep shows, as it does in dark */
+:root[data-theme="light"] .fcol a { color: var(--muted); }
+:root[data-theme="light"] .fcol a:hover { color: var(--text); }
+:root[data-theme="light"] .footer-mark span { background-image: linear-gradient(90deg, #ece8e2 0 44%, #b3aaa0 50%, #ece8e2 56% 100%); }
+:root[data-theme="light"] .footer-mark em { -webkit-text-stroke-color: #d8d2ca; }
+:root[data-theme="light"] .footer-social a:hover { background: rgb(33 31 29 / 0.06); }
+
+/* closing band: paper instead of the dark vignette, and a white drop target */
+:root[data-theme="light"] .cl-frame { background: radial-gradient(80% 60% at 50% 0%, #fff, var(--bg) 70%); }
+:root[data-theme="light"] .cl-drop { border-color: #cfc8bf; background: rgb(255 255 255 / 0.6); }
+:root[data-theme="light"] .cl-drop.has-file { background: #fff; }
+:root[data-theme="light"] .cl-drop-icon { background: #fff; }
+:root[data-theme="light"] .cl-drop-icon.is-done { border-color: #8fcbab; background: #e0f3e8; }
+:root[data-theme="light"] .cl-drop-icon.is-done svg { stroke: #17734a; }
+/* engine: the field is drawn in ink here, so it fades out before it reaches the figures */
+:root[data-theme="light"] .engine::after { background: linear-gradient(180deg, var(--bg) 0%, rgb(var(--bg-rgb) / 0.25) 36%, rgb(var(--bg-rgb) / 0) 48%, rgb(var(--bg-rgb) / 0.95) 64%, var(--bg) 100%); }
+
+/* theme switch: the moon shows on light, the sun on dark, chosen here so the icon is right before scripts run */
+.theme-choice .tc-moon { display: none; }
+:root[data-theme="light"] .theme-choice .tc-moon { display: inline; }
+:root[data-theme="light"] .theme-choice .tc-sun { display: none; }

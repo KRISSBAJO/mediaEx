@@ -14,7 +14,7 @@
   color: var(--text);
 }
 .access-masthead { text-align: center; }
-.access-masthead .wm-media { color: #191817; }
+.access-masthead .wordmark { color: #191817; }
 .access-form { width: min(100%, 440px); margin: clamp(40px, 8vh, 84px) auto 48px; }
 .access-form .auth-card { max-width: none; animation: none; }
 .access-form .auth-head h1 { font-size: clamp(27px, 4vw, 34px); line-height: 1.17; font-weight: 600; }
